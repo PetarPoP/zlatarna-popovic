@@ -8,6 +8,12 @@ export const translations = {
       about: "O nama",
       gallery: "Galerija",
       contact: "Kontakt",
+      book: "Rezerviraj termin",
+      menu: "Izbornik",
+      closeMenu: "Zatvori izbornik",
+      languageShort: "HR / EN",
+      hrvatski: "Hrvatski",
+      english: "English",
     },
     // Hero
     hero: {
@@ -16,6 +22,9 @@ export const translations = {
       description:
         "Otkrijte izvrsnost ručno izrađenog nakita od 1990. godine. Svaki komad priča svoju jedinstvenu priču.",
       cta: "Istražite Kolekciju",
+      ctaSalon: "Posjetite salon",
+      barGallery: "Galerija",
+      barBook: "Rezerviraj termin",
     },
     // Collections
     collections: {
@@ -23,13 +32,16 @@ export const translations = {
       title: "Kolekcije",
       viewAll: "Pogledaj sve",
       rings: "Prstenje",
-      ringsDesc: "Zaručničko, vjenčano i modno prstenje izrađeno s pažnjom prema detaljima.",
+      ringsDesc:
+        "Zaručničko, vjenčano i modno prstenje izrađeno s pažnjom prema detaljima.",
       necklaces: "Ogrlice",
-      necklacesDesc: "Elegantne ogrlice i privjesci koji upotpunjuju svaku priliku.",
+      necklacesDesc:
+        "Elegantne ogrlice i privjesci koji upotpunjuju svaku priliku.",
       earrings: "Naušnice",
       earringsDesc: "Od klasičnih do modernih dizajna, za svaki stil i ukus.",
       bracelets: "Narukvice",
-      braceletsDesc: "Ručno izrađene narukvice koje dodaju šarm svakom outfitu.",
+      braceletsDesc:
+        "Ručno izrađene narukvice koje dodaju šarm svakom outfitu.",
       watches: "Satovi",
       watchesDesc: "Ekskluzivni satovi poznatih brendova i domaća izrada.",
       custom: "Po mjeri",
@@ -38,23 +50,20 @@ export const translations = {
     // Showcase / About
     showcase: {
       subtitle: "Usluge i ponuda",
-      laserTitle: "Lasersko Graviranje",
-      laserDesc:
-        "Precizno lasersko graviranje za prstenje, narukvice i privjeske. Personalizirajte poruku, datum ili inicijale uz besprijekornu čistoću linija.",
-      laserExtended:
-        "Naša usluga laserskog graviranja koristi najmoderniju tehnologiju koja omogućuje izuzetnu preciznost i detalje. Možemo gravirati na zlato, srebro, platinu, titanij i nehrđajući čelik. Popularne opcije uključuju datume vjenčanja, inicijale, kratke poruke ljubavi, koordinate posebnih mjesta ili čak otiske prstiju. Graviranje je trajno i ne blijedi s vremenom, čineći vaš nakit uistinu jedinstvenim.",
-      ringsTitle: "Prstenje Po Želji",
-      ringsDesc:
-        "Ostvarite svoju viziju savršenog prstena. Od zaručničkog do vjenčanog, kreiramo jedinstvene komade prilagođene vašem stilu, budžetu i najdražim trenucima.",
-      ringsExtended:
-        "Proces izrade prstena po mjeri započinje konzultacijom gdje razgovaramo o vašim željama, stilu i budžetu. Naši majstori zlatari s više od 30 godina iskustva izrađuju svaki prsten ručno, od odabira kamena do završne obrade. Nudimo širok izbor materijala - od klasičnog žutog zlata, preko bijelog zlata i ružičastog zlata, do platine. Svaki prsten dolazi s certifikatom autentičnosti i doživotnim jamstvom na izradu.",
-      watchesTitle: "Ekskluzivni Satovi",
-      watchesDesc:
-        "Kolekcija klasičnih i modernih satova s vrhunskim mehanizmima, ručnom završnom obradom i bezvremenskim dizajnom.",
-      watchesExtended:
-        "U našoj kolekciji pronaći ćete satove renomiranih svjetskih proizvođača, kao i unikatne primjerke s ručnom izradom. Nudimo mehaničke satove sa švicarskim mehanizmima, automatike i kvarcne satove. Svaki sat prolazi detaljnu provjeru autentičnosti i funkcionalnosti. Također pružamo usluge servisiranja, zamjene baterija i remenja, te restauracije vintage satova.",
-      learnMore: "Saznaj više",
-      showLess: "Prikaži manje",
+      headingA: "Usluge",
+      headingItalic: "i",
+      headingB: "ponuda",
+      eyebrow: "03 USLUGE",
+    },
+    // Service article pages
+    services: {
+      back: "NATRAG NA USLUGE",
+      eyebrow: "USLUGA",
+      more: "Ostale usluge",
+      ctaTitle: "Razgovarajmo o vašoj ideji",
+      ctaText:
+        "Rezervirajte termin u salonu ili nam pošaljite upit. Odgovaramo u roku od jednog radnog dana.",
+      cta: "Rezerviraj termin",
     },
     // Gallery
     gallery: {
@@ -62,29 +71,46 @@ export const translations = {
       title: "Galerija",
       description:
         "Otkrijte našu kolekciju ručno izrađenog nakita. Svaki komad je jedinstveno remek-djelo.",
-      pageDescription: "Istražite našu kolekciju ručno izrađenog nakita i luksuznih satova. Svaki komad priča svoju jedinstvenu priču.",
+      pageDescription:
+        "Istražite našu kolekciju ručno izrađenog nakita i luksuznih satova. Svaki komad priča svoju jedinstvenu priču.",
       all: "Sve",
       filterBy: "Kategorije",
       search: "Pretraži",
       searchPlaceholder: "Pretraži proizvode...",
       clearFilters: "Očisti filtere",
       noResults: "Nema rezultata",
-      noResultsHint: "Pokušajte s drugim pojmom za pretragu ili očistite filtere.",
+      noResultsHint:
+        "Pokušajte s drugim pojmom za pretragu ili očistite filtere.",
       products: "proizvoda",
       product: "proizvod",
       category: "Kategorija",
       searchLabel: "Pretraga",
       view: "Pogledaj",
+      viewAllArrow: "Pogledaj sve",
+      pieces: "komada",
+      availableFirst: "DOSTUPNI PRVO",
+      unavailableBadge: "TRENUTNO NEDOSTUPNO",
+      backToGallery: "NATRAG NA GALERIJU",
+      prevLabel: "PRETHODNI",
+      nextLabel: "SLJEDEĆI",
+      available: "DOSTUPNO",
+      unavailable: "NEDOSTUPNO",
+      searchLabelShort: "PRETRAŽI",
+      categoriesLabelShort: "KATEGORIJE",
+      emptyPrefix: "Nema",
+      emptyItalic: "rezultata",
+      productsWord: "PROIZVODA",
+      productWord: "PROIZVOD",
     },
     // Categories
     categories: {
-      "Prstenje": "Prstenje",
-      "Ogrlice": "Ogrlice",
-      "Naušnice": "Naušnice",
-      "Satovi": "Satovi",
-      "Narukvice": "Narukvice",
-      "Privjesci": "Privjesci",
-      "Broševi": "Broševi",
+      Prstenje: "Prstenje",
+      Ogrlice: "Ogrlice",
+      Naušnice: "Naušnice",
+      Satovi: "Satovi",
+      Narukvice: "Narukvice",
+      Privjesci: "Privjesci",
+      Broševi: "Broševi",
     },
     // Contact
     contact: {
@@ -124,11 +150,40 @@ export const translations = {
       serviceAppraisal: "Procjena vrijednosti",
       // Messages
       successTitle: "Hvala vam!",
-      successInquiry: "Vaš upit je uspješno poslan. Odgovorit ćemo vam u najkraćem mogućem roku.",
-      successReservation: "Vaša rezervacija je uspješno poslana. Kontaktirat ćemo vas radi potvrde.",
+      successInquiry:
+        "Vaš upit je uspješno poslan. Odgovorit ćemo vam u najkraćem mogućem roku.",
+      successReservationTitle: "Zahtjev je poslan",
+      successReservation:
+        "Termin još nije potvrđen. Javit ćemo vam se uskoro radi potvrde.",
       errorMessage: "Došlo je do greške. Molimo pokušajte ponovo.",
       sendAnother: "Pošalji novi upit",
       makeAnother: "Nova rezervacija",
+      // Booking panel
+      step1: "01 — USLUGA",
+      step2: "02 — DATUM",
+      step3: "03 — VRIJEME",
+      step4: "04 — PODACI",
+      stepLabels: ["Usluga", "Datum", "Vrijeme", "Podaci"],
+      stepBack: "Natrag",
+      stepNext: "Dalje",
+      legendFree: "Slobodno",
+      legendFew: "Malo termina",
+      legendClosed: "Popunjeno / zatvoreno",
+      slotsFreeLabel: "slobodnih",
+      morning: "Prijepodne",
+      noon: "Podne",
+      yourAppointment: "VAŠ TERMIN",
+      bookNowArrow: "Rezerviraj termin",
+      inquiryToggle: "Imate pitanje? Pošaljite upit",
+      inquiryClose: "Sakrij upit",
+      noSlotsAvailable: "Nema dostupnih termina",
+      weekdaysShort: ["PON", "UTO", "SRI", "ČET", "PET", "SUB", "NED"],
+      selectServiceFirst: "Odaberite uslugu",
+      selectDateFirst: "Odaberite datum",
+      missingService: "Odaberite uslugu",
+      missingDate: "Odaberite datum",
+      missingTime: "Odaberite vrijeme",
+      missingDetails: "Upišite ime, email i telefon",
     },
     // Footer
     footer: {
@@ -140,6 +195,16 @@ export const translations = {
       weekdays: "Pon - Pet: 09:00 - 18:00",
       saturday: "Sub: 09:00 - 14:00",
       rights: "Sva prava pridržana.",
+      salon: "Salon",
+      addressLine1: "Kneza Mutimira 27",
+      addressLine2: "Livno",
+      weekdaysLong: "Pon – Pet 09:00 – 18:00",
+      saturdayLong: "Sub 09:00 – 14:00",
+      hoursShort: "Pon – Pet 09–18 · Sub 09–14",
+      bookCta: "Rezerviraj termin",
+      bookTitleA: "Rezervirajte",
+      bookTitleB: "privatni",
+      bookTitleC: "termin.",
     },
     // Gallery Modal
     modal: {
@@ -152,8 +217,11 @@ export const translations = {
       sendInquiry: "Pošalji upit",
       sending: "Slanje...",
       successTitle: "Upit uspješno poslan!",
+      successTitlePrefix: "Upit uspješno",
+      successTitleItalic: "poslan!",
       successMessage: "Odgovorit ćemo vam u najkraćem mogućem roku.",
       optional: "(opcionalno)",
+      openFullPage: "Otvori cijelu stranicu proizvoda",
     },
   },
   en: {
@@ -163,6 +231,12 @@ export const translations = {
       about: "About",
       gallery: "Gallery",
       contact: "Contact",
+      book: "Book appointment",
+      menu: "Menu",
+      closeMenu: "Close menu",
+      languageShort: "HR / EN",
+      hrvatski: "Hrvatski",
+      english: "English",
     },
     // Hero
     hero: {
@@ -171,6 +245,9 @@ export const translations = {
       description:
         "Discover the excellence of handcrafted jewelry since 1990. Each piece tells its own unique story.",
       cta: "Explore Collection",
+      ctaSalon: "Visit the salon",
+      barGallery: "Gallery",
+      barBook: "Book appointment",
     },
     // Collections
     collections: {
@@ -178,38 +255,39 @@ export const translations = {
       title: "Collections",
       viewAll: "View all",
       rings: "Rings",
-      ringsDesc: "Engagement, wedding and fashion rings crafted with attention to detail.",
+      ringsDesc:
+        "Engagement, wedding and fashion rings crafted with attention to detail.",
       necklaces: "Necklaces",
-      necklacesDesc: "Elegant necklaces and pendants that complement every occasion.",
+      necklacesDesc:
+        "Elegant necklaces and pendants that complement every occasion.",
       earrings: "Earrings",
-      earringsDesc: "From classic to modern designs, for every style and taste.",
+      earringsDesc:
+        "From classic to modern designs, for every style and taste.",
       bracelets: "Bracelets",
       braceletsDesc: "Handcrafted bracelets that add charm to any outfit.",
       watches: "Watches",
-      watchesDesc: "Exclusive watches from famous brands and domestic craftsmanship.",
+      watchesDesc:
+        "Exclusive watches from famous brands and domestic craftsmanship.",
       custom: "Custom",
       customDesc: "Create a unique piece of jewelry according to your wishes.",
     },
     // Showcase / About
     showcase: {
       subtitle: "Services & Offer",
-      laserTitle: "Laser Engraving",
-      laserDesc:
-        "Precise laser engraving for rings, bracelets and pendants. Personalize a message, date or initials with impeccable line clarity.",
-      laserExtended:
-        "Our laser engraving service uses state-of-the-art technology that enables exceptional precision and detail. We can engrave on gold, silver, platinum, titanium and stainless steel. Popular options include wedding dates, initials, short love messages, coordinates of special places or even fingerprints. The engraving is permanent and does not fade over time, making your jewelry truly unique.",
-      ringsTitle: "Custom Rings",
-      ringsDesc:
-        "Realize your vision of the perfect ring. From engagement to wedding, we create unique pieces tailored to your style, budget and dearest moments.",
-      ringsExtended:
-        "The custom ring process begins with a consultation where we discuss your wishes, style and budget. Our master jewelers with over 30 years of experience craft each ring by hand, from stone selection to final finishing. We offer a wide range of materials - from classic yellow gold, white gold and rose gold, to platinum. Each ring comes with a certificate of authenticity and lifetime warranty on craftsmanship.",
-      watchesTitle: "Exclusive Watches",
-      watchesDesc:
-        "A collection of classic and modern watches with premium mechanisms, hand finishing and timeless design.",
-      watchesExtended:
-        "In our collection you will find watches from renowned world manufacturers, as well as unique handcrafted pieces. We offer mechanical watches with Swiss movements, automatics and quartz watches. Each watch undergoes detailed authenticity and functionality checks. We also provide servicing, battery and strap replacement, and vintage watch restoration.",
-      learnMore: "Learn more",
-      showLess: "Show less",
+      headingA: "Services",
+      headingItalic: "and",
+      headingB: "offer",
+      eyebrow: "03 SERVICES",
+    },
+    // Service article pages
+    services: {
+      back: "BACK TO SERVICES",
+      eyebrow: "SERVICE",
+      more: "Other services",
+      ctaTitle: "Let us talk about your idea",
+      ctaText:
+        "Book a visit to the salon or send us a question. We reply within one working day.",
+      cta: "Book an appointment",
     },
     // Gallery
     gallery: {
@@ -217,7 +295,8 @@ export const translations = {
       title: "Gallery",
       description:
         "Discover our collection of handcrafted jewelry. Each piece is a unique masterpiece.",
-      pageDescription: "Explore our collection of handcrafted jewelry and luxury watches. Each piece tells its own unique story.",
+      pageDescription:
+        "Explore our collection of handcrafted jewelry and luxury watches. Each piece tells its own unique story.",
       all: "All",
       filterBy: "Categories",
       search: "Search",
@@ -230,16 +309,31 @@ export const translations = {
       category: "Category",
       searchLabel: "Search",
       view: "View",
+      viewAllArrow: "View all",
+      pieces: "pieces",
+      availableFirst: "AVAILABLE FIRST",
+      unavailableBadge: "CURRENTLY UNAVAILABLE",
+      backToGallery: "BACK TO GALLERY",
+      prevLabel: "PREVIOUS",
+      nextLabel: "NEXT",
+      available: "AVAILABLE",
+      unavailable: "UNAVAILABLE",
+      searchLabelShort: "SEARCH",
+      categoriesLabelShort: "CATEGORIES",
+      emptyPrefix: "No",
+      emptyItalic: "results",
+      productsWord: "PRODUCTS",
+      productWord: "PRODUCT",
     },
     // Categories
     categories: {
-      "Prstenje": "Rings",
-      "Ogrlice": "Necklaces",
-      "Naušnice": "Earrings",
-      "Satovi": "Watches",
-      "Narukvice": "Bracelets",
-      "Privjesci": "Pendants",
-      "Broševi": "Brooches",
+      Prstenje: "Rings",
+      Ogrlice: "Necklaces",
+      Naušnice: "Earrings",
+      Satovi: "Watches",
+      Narukvice: "Bracelets",
+      Privjesci: "Pendants",
+      Broševi: "Brooches",
     },
     // Contact
     contact: {
@@ -279,11 +373,40 @@ export const translations = {
       serviceAppraisal: "Value appraisal",
       // Messages
       successTitle: "Thank you!",
-      successInquiry: "Your inquiry has been sent successfully. We will respond as soon as possible.",
-      successReservation: "Your reservation has been sent successfully. We will contact you for confirmation.",
+      successInquiry:
+        "Your inquiry has been sent successfully. We will respond as soon as possible.",
+      successReservationTitle: "Request sent",
+      successReservation:
+        "Your appointment is not confirmed yet. We will contact you soon to confirm it.",
       errorMessage: "An error occurred. Please try again.",
       sendAnother: "Send another inquiry",
       makeAnother: "New reservation",
+      // Booking panel
+      step1: "01 — SERVICE",
+      step2: "02 — DATE",
+      step3: "03 — TIME",
+      step4: "04 — DETAILS",
+      stepLabels: ["Service", "Date", "Time", "Details"],
+      stepBack: "Back",
+      stepNext: "Next",
+      legendFree: "Free",
+      legendFew: "Few slots left",
+      legendClosed: "Booked / closed",
+      slotsFreeLabel: "free",
+      morning: "Morning",
+      noon: "Afternoon",
+      yourAppointment: "YOUR APPOINTMENT",
+      bookNowArrow: "Book appointment",
+      inquiryToggle: "Have a question? Send an inquiry",
+      inquiryClose: "Hide inquiry",
+      noSlotsAvailable: "No available times",
+      weekdaysShort: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+      selectServiceFirst: "Select service",
+      selectDateFirst: "Select date",
+      missingService: "Choose a service",
+      missingDate: "Choose a date",
+      missingTime: "Choose a time",
+      missingDetails: "Enter your name, email and phone",
     },
     // Footer
     footer: {
@@ -295,6 +418,16 @@ export const translations = {
       weekdays: "Mon - Fri: 09:00 - 18:00",
       saturday: "Sat: 09:00 - 14:00",
       rights: "All rights reserved.",
+      salon: "Salon",
+      addressLine1: "Kneza Mutimira 27",
+      addressLine2: "Livno",
+      weekdaysLong: "Mon – Fri 09:00 – 18:00",
+      saturdayLong: "Sat 09:00 – 14:00",
+      hoursShort: "Mon – Fri 09–18 · Sat 09–14",
+      bookCta: "Book appointment",
+      bookTitleA: "Book a",
+      bookTitleB: "private",
+      bookTitleC: "appointment.",
     },
     // Gallery Modal
     modal: {
@@ -303,12 +436,16 @@ export const translations = {
       hideInquiry: "Hide inquiry",
       article: "Item",
       yourMessage: "Your message",
-      messagePlaceholder: "Describe your inquiry or question about this item...",
+      messagePlaceholder:
+        "Describe your inquiry or question about this item...",
       sendInquiry: "Send inquiry",
       sending: "Sending...",
       successTitle: "Inquiry sent successfully!",
+      successTitlePrefix: "Inquiry sent",
+      successTitleItalic: "successfully!",
       successMessage: "We will respond as soon as possible.",
       optional: "(optional)",
+      openFullPage: "Open full product page",
     },
   },
 } as const;

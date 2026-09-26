@@ -1,13 +1,10 @@
-"use client";
-
-import Link from "next/link";
-import { useState, useMemo, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { Search, X } from "lucide-react";
-import type { GalleryItem } from "@/data/gallery";
-import { useLanguage } from "@/lib/language-context";
-import { Button } from "@/components/ui/button";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ItemLink } from "@/components/ItemLink";
 import { LazyImage } from "@/components/LazyImage";
+import { useLanguage } from "@/lib/language-context";
+import { cn, scrollBehavior, spring } from "@/lib/utils";
+import type { GalleryItem } from "@/server/gallery";
 
 type GalleryGridProps = {
   items: GalleryItem[];
@@ -17,33 +14,32 @@ export function GalleryGrid({ items }: GalleryGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const { t } = useLanguage();
-  
-  // Extract unique categories from items
+
   const categories = useMemo(() => {
     return Array.from(new Set(items.map((item) => item.category)));
   }, [items]);
 
-  // Helper to translate category names
-  const translateCategory = (category: string): string => {
-    return (t.categories as Record<string, string>)[category] || category;
-  };
+  const translateCategory = useCallback(
+    (category: string): string => {
+      return (t.categories as Record<string, string>)[category] || category;
+    },
+    [t],
+  );
 
   const filteredItems = useMemo(() => {
     let result = items;
 
-    // Filter by category
     if (selectedCategory) {
       result = result.filter((item) => item.category === selectedCategory);
     }
 
-    // Filter by search query
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
       result = result.filter(
         (item) =>
           item.title.toLowerCase().includes(query) ||
           item.description.toLowerCase().includes(query) ||
-          item.category.toLowerCase().includes(query)
+          item.category.toLowerCase().includes(query),
       );
     }
 
@@ -55,205 +51,230 @@ export function GalleryGrid({ items }: GalleryGridProps) {
     setSearchQuery("");
   };
 
-  const hasActiveFilters = selectedCategory !== null || searchQuery.trim() !== "";
+  const hasActiveFilters =
+    selectedCategory !== null || searchQuery.trim() !== "";
   const gridRef = useRef<HTMLDivElement>(null);
+  const shownCategory = useRef(selectedCategory);
 
+  // A new category brings the results back into view. Not on load and not
+  // while the user types: the search field must stay where it is.
   useEffect(() => {
-    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [selectedCategory, searchQuery]);
+    if (shownCategory.current === selectedCategory) return;
+    shownCategory.current = selectedCategory;
+    const grid = gridRef.current;
+    if (grid && grid.getBoundingClientRect().top < 0) {
+      grid.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    }
+  }, [selectedCategory]);
+
+  const positions = useMemo(
+    () => new Map(items.map((item, i) => [item.id, i])),
+    [items],
+  );
+
+  const resultLabel = useMemo(() => {
+    const n = filteredItems.length;
+    const parts = [
+      `${n} ${n === 1 ? t.gallery.productWord : t.gallery.productsWord}`,
+    ];
+    if (selectedCategory)
+      parts.push(translateCategory(selectedCategory).toUpperCase());
+    if (searchQuery.trim()) parts.push(`"${searchQuery}"`);
+    return parts.join(" · ");
+  }, [
+    filteredItems.length,
+    selectedCategory,
+    searchQuery,
+    t,
+    translateCategory,
+  ]);
 
   return (
-    <div className="flex flex-col gap-8 lg:flex-row">
-      {/* Sidebar Filters */}
-      <aside className="w-full shrink-0 lg:w-64">
-        <div className="sticky top-28 space-y-6">
-          {/* Search */}
-          <div>
-            <label
-              htmlFor="gallery-search"
-              className="mb-3 block text-xs uppercase tracking-[0.3em] text-zinc-500"
-            >
-              {t.gallery.search}
-            </label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-              <input
-                id="gallery-search"
-                type="text"
-                placeholder={t.gallery.searchPlaceholder}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full border border-zinc-200 bg-white py-3 pl-10 pr-10 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
-              />
-              {searchQuery && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 hover:bg-transparent"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+    <div className="border-t border-ink/15">
+      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 px-5 pb-16 pt-6 md:grid-cols-[240px_minmax(0,1fr)] md:gap-10 md:px-12 md:pb-24 md:pt-7">
+        {/* Sidebar */}
+        <aside className="flex flex-col gap-6 md:gap-7 md:pt-1">
+          <label className="eyebrow flex flex-col gap-2.5 text-stone">
+            {t.gallery.searchLabelShort}
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t.gallery.searchPlaceholder}
+              className="w-full rounded-full border border-ink/20 bg-paper px-4 py-3 font-sans text-sm font-normal normal-case text-ink outline-none placeholder:text-pebble focus:border-ink/40"
+            />
+          </label>
+
+          {/* Mobile category chips */}
+          <div className="scroller-x -mr-5 flex gap-1.5 pb-1 md:hidden">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(null)}
+              className={cn(
+                "press flex-none whitespace-nowrap rounded-full border px-3.5 py-2.5 text-[0.8125rem]",
+                selectedCategory === null
+                  ? "border-forest bg-forest text-cream"
+                  : "border-ink/20 bg-transparent text-ink",
               )}
-            </div>
+            >
+              {t.gallery.all}
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={cn(
+                  "press flex-none whitespace-nowrap rounded-full border px-3.5 py-2.5 text-[0.8125rem]",
+                  selectedCategory === category
+                    ? "border-forest bg-forest text-cream"
+                    : "border-ink/20 bg-transparent text-ink",
+                )}
+              >
+                {translateCategory(category)}
+              </button>
+            ))}
           </div>
 
-          {/* Categories */}
-          <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-zinc-500">
-              {t.gallery.filterBy}
-            </p>
-            <div className="space-y-1">
-              <Button
-                variant="ghost"
-                onClick={() => setSelectedCategory(null)}
-                className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                  selectedCategory === null
-                    ? "bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white"
-                    : "text-zinc-700 hover:bg-zinc-100"
-                }`}
-              >
-                <span>{t.gallery.all}</span>
-                <span className="text-xs opacity-60">{items.length}</span>
-              </Button>
-              {categories.map((category) => {
-                const count = items.filter((item) => item.category === category).length;
-                return (
-                  <Button
-                    key={category}
-                    variant="ghost"
-                    onClick={() => setSelectedCategory(category)}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                      selectedCategory === category
-                        ? "bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white"
-                        : "text-zinc-700 hover:bg-zinc-100"
-                    }`}
-                  >
-                    <span>{translateCategory(category)}</span>
-                    <span className="text-xs opacity-60">{count}</span>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Clear Filters */}
-          {hasActiveFilters && (
-            <Button
-              variant="outline"
-              onClick={clearFilters}
-              className="w-full cursor-pointer rounded-lg border-zinc-200 px-4 py-2 text-xs uppercase tracking-[0.2em] text-zinc-600 transition-colors hover:border-zinc-900 hover:text-zinc-900"
+          {/* Desktop category list */}
+          <div className="hidden flex-col gap-1 md:flex">
+            <span className="eyebrow mb-2 text-stone">
+              {t.gallery.categoriesLabelShort}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(null)}
+              className={cn(
+                "press flex items-baseline justify-between border-b border-ink/8 py-2 text-left font-serif text-2xl",
+                selectedCategory === null && "italic text-forest",
+              )}
             >
-              <X className="h-3 w-3" />
-              {t.gallery.clearFilters}
-            </Button>
-          )}
-        </div>
-      </aside>
-
-      {/* Gallery Grid */}
-      <div ref={gridRef} className="flex-1 scroll-mt-24">
-        {/* Results count */}
-        <div className="mb-6 flex items-center justify-between">
-          <p className="text-sm text-zinc-500">
-            {filteredItems.length === 0
-              ? t.gallery.noResults
-              : filteredItems.length === 1
-                ? `1 ${t.gallery.product}`
-                : `${filteredItems.length} ${t.gallery.products}`}
-          </p>
-          {hasActiveFilters && (
-            <p className="text-xs text-zinc-400">
-              {selectedCategory && <span>{t.gallery.category}: {translateCategory(selectedCategory)}</span>}
-              {selectedCategory && searchQuery && <span> • </span>}
-              {searchQuery && <span>{t.gallery.searchLabel}: &quot;{searchQuery}&quot;</span>}
-            </p>
-          )}
-        </div>
-
-        <AnimatePresence mode="wait">
-          {filteredItems.length === 0 ? (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="flex flex-col items-center justify-center py-16 text-center"
-            >
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100">
-                <Search className="h-8 w-8 text-zinc-400" />
-              </div>
-              <h3 className="mb-2 text-lg tracking-wide">{t.gallery.noResults}</h3>
-              <p className="mb-4 text-sm text-zinc-500">
-                {t.gallery.noResultsHint}
-              </p>
-              <Button
-                onClick={clearFilters}
-                className="cursor-pointer rounded-lg bg-zinc-900 px-6 py-2 text-xs uppercase tracking-[0.2em] text-white transition-colors hover:bg-zinc-800"
-              >
-                {t.gallery.clearFilters}
-              </Button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={`grid-${selectedCategory ?? "all"}-${searchQuery}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
-            >
-              {filteredItems.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{
-                    duration: 0.18,
-                    delay: Math.min(index * 0.025, 0.1),
-                    ease: [0.25, 0.46, 0.45, 0.94],
-                  }}
+              {t.gallery.all}
+              <span className="eyebrow text-stone">{items.length}</span>
+            </button>
+            {categories.map((category) => {
+              const count = items.filter(
+                (item) => item.category === category,
+              ).length;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={cn(
+                    "press flex items-baseline justify-between border-b border-ink/8 py-2 text-left font-serif text-2xl",
+                    selectedCategory === category && "italic text-forest",
+                  )}
                 >
-                  <Link
-                    href={`/gallery/${item.id}`}
-                    className="group relative block"
+                  {translateCategory(category)}
+                  <span className="eyebrow text-stone">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="press w-fit cursor-pointer border-b border-forest pb-0.5 text-[0.8125rem] text-forest"
+            >
+              {t.gallery.clearFilters} ×
+            </button>
+          )}
+        </aside>
+
+        {/* Results */}
+        <div ref={gridRef} className="scroll-mt-24 md:pt-1">
+          <div className="eyebrow mb-5 flex items-center justify-between text-stone">
+            <span>{resultLabel}</span>
+            <span>{t.gallery.availableFirst}</span>
+          </div>
+
+          <AnimatePresence initial={false}>
+            {filteredItems.length === 0 && (
+              <motion.div
+                key="empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="flex flex-col items-center gap-3 py-20 text-center"
+              >
+                <span className="font-serif text-5xl">
+                  {t.gallery.emptyPrefix} <i>{t.gallery.emptyItalic}</i>
+                </span>
+                <span className="text-sm text-stone">
+                  {t.gallery.noResultsHint}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Cards enter and leave one by one; the rest slide to their new place. */}
+          <div className="relative grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-7">
+            <AnimatePresence initial={false} mode="popLayout">
+              {filteredItems.map((item) => {
+                const idx = String((positions.get(item.id) ?? 0) + 1).padStart(
+                  2,
+                  "0",
+                );
+                return (
+                  <motion.div
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={spring}
                   >
-                    <article className="overflow-hidden">
-                      <div className="relative aspect-square overflow-hidden bg-zinc-100">
+                    <ItemLink
+                      item={item}
+                      className="group flex flex-col gap-2.5"
+                    >
+                      {/* The frame morphs, not the img: the hover scale of
+                          the img must not enter the morph. */}
+                      <div
+                        data-morph-image=""
+                        className={cn(
+                          "relative aspect-[4/5] overflow-hidden rounded-[4px]",
+                          !item.isAvailable && "opacity-70",
+                        )}
+                      >
                         <LazyImage
                           src={item.image}
                           alt={item.title}
-                          className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${!item.isAvailable ? "grayscale opacity-60" : ""}`}
-                          rootMargin="300px"
+                          className={cn(
+                            "object-cover group-hover:scale-[1.04]",
+                            !item.isAvailable && "grayscale",
+                          )}
                         />
-                        <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
                         {!item.isAvailable && (
-                          <div className="absolute inset-x-0 bottom-0 bg-black/70 py-2 text-center text-xs uppercase tracking-[0.25em] text-zinc-100">
-                            Trenutno nedostupno
-                          </div>
+                          <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink px-2.5 py-1.5 font-mono text-[0.625rem] uppercase tracking-wide text-cream">
+                            {t.gallery.unavailableBadge}
+                          </span>
                         )}
-                        <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                          <span className="bg-white/90 px-6 py-3 text-xs uppercase tracking-[0.3em] text-zinc-900">
-                            {t.gallery.view}
+                      </div>
+                      <div className="grid grid-cols-[24px_1fr] gap-1.5 md:grid-cols-[28px_1fr]">
+                        <span className="pt-1 font-mono text-[0.625rem] uppercase tracking-wide text-stone">
+                          {idx}
+                        </span>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="w-fit font-serif text-[1.125rem] leading-[1.1] md:text-[1.3125rem]">
+                            {item.title}
+                          </span>
+                          <span className="text-xs text-stone">
+                            {translateCategory(item.category)}
                           </span>
                         </div>
                       </div>
-                      <div className="p-4">
-                        <p className="mb-1 text-xs uppercase tracking-[0.2em] text-zinc-500">
-                          {translateCategory(item.category)}
-                        </p>
-                        <h3 className="text-lg tracking-wide">{item.title}</h3>
-                      </div>
-                    </article>
-                  </Link>
-                </motion.div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                    </ItemLink>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </div>
   );

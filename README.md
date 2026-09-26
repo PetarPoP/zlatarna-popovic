@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zlatarna Popović
 
-## Getting Started
+Website and admin panel for Zlatarna Popović. Built with
+[TanStack Start](https://tanstack.com/start) (React 19, Vite, Tailwind v4),
+Prisma 7 on Neon Postgres, and Resend for email. Hosted on Cloudflare Workers.
 
-First, run the development server:
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .dev.vars.example .dev.vars   # fill in the values
+npm run dev                      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server runs the app inside the Workers runtime (workerd), so local
+behaviour matches production. `npm run preview` builds and serves the
+production bundle the same way.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts: `npm run typecheck`, `npm run lint`, `npm run db:push`,
+`npm run db:seed`, `npm run cf-typegen`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploying to Cloudflare Workers
 
-## Learn More
+The Worker is configured in `wrangler.jsonc` (name `zlatarna-popovic`).
 
-To learn more about Next.js, take a look at the following resources:
+1. Set the secrets on the Worker (dashboard → Workers → Settings → Variables
+   and Secrets, or `npx wrangler secret put <NAME>`):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   | Name | Required | Notes |
+   |---|---|---|
+   | `DATABASE_URL` | yes | Neon connection string (pooled or direct) |
+   | `ADMIN_TOKEN` | yes | Long random string; admin access is disabled when unset |
+   | `RESEND_API_KEY` | yes | Email for bookings and inquiries |
+   | `TURNSTILE_SECRET_KEY` | no | Only if Turnstile is re-enabled |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   `CONTACT_EMAIL` and `RESEND_FROM_EMAIL` are plain vars in `wrangler.jsonc`.
+   Change them there, or override them in the dashboard.
 
-## Deploy on Vercel
+2. Deploy, either:
+   - **Git integration (Workers Builds):** connect the repo, build command
+     `npm run build`, deploy command `npx wrangler deploy`.
+   - **From a machine:** `npm run deploy`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. Add a custom domain under the Worker's Settings → Domains & Routes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The database schema is managed from a developer machine with
+`npm run db:push` (it reads `DATABASE_URL` from `.env`).
+
+## Admin
+
+Open `/admin/login` and enter `ADMIN_TOKEN`. The session cookie lasts 30 days.
+The old link format `/admin?token=<ADMIN_TOKEN>` still works.

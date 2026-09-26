@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `npm run dev` / `npm run preview`.
+# (Wrangler also reads .env when .dev.vars is absent.)
+DATABASE_URL=postgresql://user:password@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+RESEND_API_KEY=re_xxx
+ADMIN_TOKEN=change-me
+TURNSTILE_SECRET_KEY=
+CONTACT_EMAIL=info@zlatarna-popovic.ba
+RESEND_FROM_EMAIL=Zlatarna Popović <onboarding@resend.dev>

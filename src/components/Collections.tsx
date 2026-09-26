@@ -1,121 +1,76 @@
-"use client";
-
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import type { GalleryItem } from "@/data/gallery";
-import { useLanguage } from "@/lib/language-context";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { ItemLink } from "@/components/ItemLink";
 import { LazyImage } from "@/components/LazyImage";
-import { cn } from "@/lib/utils";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-} from "@/components/ui/carousel";
+import { useLanguage } from "@/lib/language-context";
+import type { GalleryItem } from "@/server/gallery";
 
-export function Collections() {
+export function Collections({ items }: { items: GalleryItem[] }) {
   const { t } = useLanguage();
-  const [items, setItems] = useState<GalleryItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchItems = async () => {
-      try {
-        const response = await fetch("/api/gallery");
-        const result = await response.json();
-        if (result.success) {
-          const availableOnly = result.items.filter(
-            (item: GalleryItem) => item.isAvailable
-          );
-          setItems(availableOnly.slice(0, 8));
-        }
-      } catch (error) {
-        console.error("Error fetching gallery items:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchItems();
-  }, []);
-  
   return (
-    <section id="collections" className="snap-start bg-zinc-50 py-20">
-      <div className="mx-auto max-w-6xl px-4">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl tracking-[0.2em] sm:text-4xl md:text-5xl">
+    <section
+      id="collections"
+      className="bg-cream px-5 py-16 text-ink md:px-12 md:py-24"
+    >
+      <div className="mx-auto max-w-[1440px]">
+        <div className="mb-10 flex items-end justify-between gap-6 md:mb-[40px]">
+          <h2 className="font-serif text-[3.25rem] leading-[0.95] font-normal tracking-[-0.02em] md:text-[5.25rem]">
             {t.gallery.title}
           </h2>
-          <p className="mx-auto max-w-2xl text-sm text-zinc-600 sm:text-base">
-            {t.gallery.description}
-          </p>
+          <Link
+            to="/gallery"
+            className="press hidden shrink-0 items-center gap-1.5 border-b border-ink pb-1 text-[0.875rem] hover:opacity-75 md:inline-flex"
+          >
+            {t.gallery.viewAllArrow}
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center py-12">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-900 border-t-transparent" />
-          </div>
-        ) : items.length === 0 ? (
-          <div className="py-12 text-center text-zinc-500">
-            {t.gallery.noResults || "Nema stavki u galeriji"}
+        {items.length === 0 ? (
+          <div className="py-12 text-center text-stone">
+            {t.gallery.noResults}
           </div>
         ) : (
-          <Carousel
-            opts={{
-              align: "start",
-              loop: true,
-            }}
-            className="w-full"
-          >
-            <CarouselContent className="-ml-4">
-              {items.map((item) => (
-                <CarouselItem
-                  key={item.id}
-                  className="pl-4 basis-full sm:basis-1/2 lg:basis-1/3"
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-[20px]">
+            {items.map((item, index) => (
+              <ItemLink
+                key={item.id}
+                item={item}
+                className="group flex flex-col gap-[10px]"
+              >
+                {/* The frame morphs, not the img: the hover scale of the
+                    img must not enter the morph. */}
+                <div
+                  data-morph-image=""
+                  className="relative aspect-square overflow-hidden rounded-[4px] bg-sand"
                 >
-                  <Link
-                    href={`/gallery/${item.id}`}
-                    className={cn(
-                      "group block",
-                      !item.isAvailable && "cursor-pointer opacity-70"
-                    )}
-                  >
-                    <div className="relative mb-3 h-72 overflow-hidden bg-zinc-100">
-                      <LazyImage
-                        src={item.image}
-                        alt={item.title}
-                        className={cn(
-                          "h-full w-full object-cover transition-transform duration-700 group-hover:scale-105",
-                          !item.isAvailable && "grayscale"
-                        )}
-                        rootMargin="100px"
-                      />
-                      <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15" />
-                      {!item.isAvailable && (
-                        <div className="absolute inset-x-0 bottom-0 bg-black/60 py-2 text-center text-xs uppercase tracking-[0.25em] text-zinc-100">
-                          Trenutno nedostupno
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="text-center text-sm tracking-wide transition-colors group-hover:text-zinc-600">
-                      {item.title}
-                    </h3>
-                  </Link>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious className="-left-4 border-zinc-300 bg-white hover:bg-zinc-50 sm:-left-12" />
-            <CarouselNext className="-right-4 border-zinc-300 bg-white hover:bg-zinc-50 sm:-right-12" />
-          </Carousel>
+                  <LazyImage
+                    src={item.image}
+                    alt={item.title}
+                    className="object-cover group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex items-baseline justify-between gap-[10px]">
+                  <h3 className="font-serif text-[1.3125rem] leading-[1.1] font-normal">
+                    {item.title}
+                  </h3>
+                  <span className="shrink-0 font-mono text-[0.625rem] text-stone">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+              </ItemLink>
+            ))}
+          </div>
         )}
 
-        <div className="mt-10 text-center">
+        <div className="mt-10 md:hidden">
           <Link
-            href="/gallery"
-            className="inline-block rounded-lg bg-black px-8 py-3 text-xs uppercase tracking-[0.35em] text-white transition-colors hover:bg-zinc-800"
+            to="/gallery"
+            className="press inline-flex items-center gap-1.5 border-b border-ink pb-1 text-[0.875rem] hover:opacity-75"
           >
-            {t.nav.gallery}
+            {t.gallery.viewAllArrow}
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>

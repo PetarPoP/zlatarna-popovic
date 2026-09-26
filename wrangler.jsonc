@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zlatarna-popovic",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Plain-text settings. Put secrets in the dashboard or with `wrangler secret put`:
+  // DATABASE_URL, RESEND_API_KEY, ADMIN_TOKEN, TURNSTILE_SECRET_KEY
+  "vars": {
+    "CONTACT_EMAIL": "info@zlatarna-popovic.ba",
+    "RESEND_FROM_EMAIL": "Zlatarna Popović <onboarding@resend.dev>"
+  }
+}
