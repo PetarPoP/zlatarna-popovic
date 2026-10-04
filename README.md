@@ -2,13 +2,16 @@
 
 Website and admin panel for Zlatarna Popović. Built with
 [TanStack Start](https://tanstack.com/start) (React 19, Vite, Tailwind v4),
-Prisma 7 on Neon Postgres, and Resend for email. Hosted on Cloudflare Workers.
+Prisma 7 on Cloudflare D1, and (optionally) Resend for email. Hosted on
+Cloudflare Workers.
 
 ## Local development
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars   # fill in the values
+cp .dev.vars.example .dev.vars   # optional: RESEND_API_KEY etc.
+npm run db:migrate:local         # create the tables in the local D1
+npm run db:seed:local            # optional: sample gallery items
 npm run dev                      # http://localhost:3000
 ```
 
@@ -16,37 +19,38 @@ The dev server runs the app inside the Workers runtime (workerd), so local
 behaviour matches production. `npm run preview` builds and serves the
 production bundle the same way.
 
-Other scripts: `npm run typecheck`, `npm run lint`, `npm run db:push`,
-`npm run db:seed`, `npm run cf-typegen`.
+Other scripts: `npm run typecheck`, `npm run lint`, `npm run cf-typegen`.
 
 ## Deploying to Cloudflare Workers
 
-The Worker is configured in `wrangler.jsonc` (name `zlatarna-popovic`).
+The Worker and its D1 database are configured in `wrangler.jsonc`.
 
-1. Set the secrets on the Worker (dashboard → Workers → Settings → Variables
-   and Secrets, or `npx wrangler secret put <NAME>`):
+```bash
+npx wrangler login
+npm run deploy            # build, deploy, apply D1 migrations
+npm run db:seed:remote    # optional, once: sample gallery items
+```
 
-   | Name | Required | Notes |
-   |---|---|---|
-   | `DATABASE_URL` | yes | Neon connection string (pooled or direct) |
-   | `ADMIN_TOKEN` | yes | Long random string; admin access is disabled when unset |
-   | `RESEND_API_KEY` | yes | Email for bookings and inquiries |
-   | `TURNSTILE_SECRET_KEY` | no | Only if Turnstile is re-enabled |
+The first deploy creates the D1 database `zlatarna-popovic` automatically.
+`npm run deploy` prints the live `*.workers.dev` URL. Add a custom domain
+under the Worker's Settings → Domains & Routes.
 
-   `CONTACT_EMAIL` and `RESEND_FROM_EMAIL` are plain vars in `wrangler.jsonc`.
-   Change them there, or override them in the dashboard.
+Settings:
 
-2. Deploy, either:
-   - **Git integration (Workers Builds):** connect the repo, build command
-     `npm run build`, deploy command `npx wrangler deploy`.
-   - **From a machine:** `npm run deploy`.
+| Name | Where | Notes |
+|---|---|---|
+| `ADMIN_TOKEN` | `vars` in `wrangler.jsonc` | Currently the test value `test12345`; replace it with a long random secret (`wrangler secret put ADMIN_TOKEN`, and remove it from `vars`) before going live |
+| `RESEND_API_KEY` | secret | Optional. Without it no emails are sent; bookings and inquiries are still saved |
+| `TURNSTILE_SECRET_KEY` | secret | Optional, only if Turnstile is re-enabled |
+| `CONTACT_EMAIL`, `RESEND_FROM_EMAIL` | `vars` in `wrangler.jsonc` | |
 
-3. Add a custom domain under the Worker's Settings → Domains & Routes.
+## Database changes
 
-The database schema is managed from a developer machine with
-`npm run db:push` (it reads `DATABASE_URL` from `.env`).
+Edit `prisma/schema.prisma`, then write the SQL for the change as a new file
+in `migrations/` (`npx wrangler d1 migrations create DB <name>`), and apply it
+with `npm run db:migrate:local` / `npm run db:migrate:remote`.
 
 ## Admin
 
-Open `/admin/login` and enter `ADMIN_TOKEN`. The session cookie lasts 30 days.
+Open `/admin/login` and enter `ADMIN_TOKEN` (`test12345` for now). The session cookie lasts 30 days.
 The old link format `/admin?token=<ADMIN_TOKEN>` still works.

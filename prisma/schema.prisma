@@ -5,15 +5,15 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 model Inquiry {
   id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(255)
-  email     String   @db.VarChar(255)
-  phone     String?  @db.VarChar(50)
-  message   String   @db.Text
+  name      String
+  email     String
+  phone     String?
+  message   String
   isRead    Boolean  @default(false) @map("is_read")
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -22,14 +22,14 @@ model Inquiry {
 
 model Appointment {
   id              Int      @id @default(autoincrement())
-  name            String   @db.VarChar(255)
-  email           String   @db.VarChar(255)
-  phone           String   @db.VarChar(50)
-  appointmentDate DateTime @map("appointment_date") @db.Date
-  appointmentTime DateTime @map("appointment_time") @db.Time()
-  service         String   @db.VarChar(100)
-  notes           String?  @db.Text
-  status          String   @default("pending") @db.VarChar(20)
+  name            String
+  email           String
+  phone           String
+  appointmentDate DateTime @map("appointment_date")
+  appointmentTime DateTime @map("appointment_time")
+  service         String
+  notes           String?
+  status          String   @default("pending")
   createdAt       DateTime @default(now()) @map("created_at")
 
   @@unique([appointmentDate, appointmentTime])
@@ -38,10 +38,10 @@ model Appointment {
 
 model GalleryItem {
   id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(255)
-  description String   @db.Text
-  category    String   @db.VarChar(100)
-  image       String   @db.VarChar(500)
+  title       String
+  description String
+  category    String
+  image       String
   isAvailable Boolean  @default(true) @map("is_available")
   sortOrder   Int      @default(0) @map("sort_order")
   createdAt   DateTime @default(now()) @map("created_at")

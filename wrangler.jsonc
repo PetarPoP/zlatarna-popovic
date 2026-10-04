@@ -5,9 +5,20 @@
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // Plain-text settings. Put secrets in the dashboard or with `wrangler secret put`:
-  // DATABASE_URL, RESEND_API_KEY, ADMIN_TOKEN, TURNSTILE_SECRET_KEY
+  // D1 database. The first `wrangler deploy` creates it automatically and
+  // `npm run db:migrate:remote` creates the tables.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zlatarna-popovic",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Plain-text settings. Optional secrets (dashboard or `wrangler secret put`):
+  // RESEND_API_KEY (emails are skipped without it), TURNSTILE_SECRET_KEY
   "vars": {
+    // Test value: replace with a long random secret before going live.
+    "ADMIN_TOKEN": "test12345",
     "CONTACT_EMAIL": "info@zlatarna-popovic.ba",
     "RESEND_FROM_EMAIL": "Zlatarna Popović <onboarding@resend.dev>"
   }
