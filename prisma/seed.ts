@@ -1,13 +1,7 @@
-import "dotenv/config";
-import { PrismaNeonHttp } from "@prisma/adapter-neon";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { writeFileSync } from "node:fs";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) throw new Error("DATABASE_URL is not set");
-
-const prisma = new PrismaClient({
-  adapter: new PrismaNeonHttp(connectionString, {}),
-});
+// Writes prisma/seed.sql with the sample gallery items. `npm run db:seed`
+// runs it against the D1 database; it does nothing if the gallery has items.
 
 const galleryItems = [
   {
@@ -252,31 +246,28 @@ const galleryItems = [
   },
 ];
 
-async function main() {
-  console.log("Seeding gallery items...");
+const sqlString = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
-  // Check if gallery items already exist
-  const existingCount = await prisma.galleryItem.count();
-  if (existingCount > 0) {
-    console.log(`Gallery already has ${existingCount} items. Skipping seed.`);
-    return;
-  }
+const now = new Date().toISOString();
+const rows = galleryItems.map((item) =>
+  [
+    sqlString(item.title),
+    sqlString(item.description),
+    sqlString(item.category),
+    sqlString(item.image),
+    item.isAvailable ? 1 : 0,
+    item.sortOrder,
+    sqlString(now),
+    sqlString(now),
+  ].join(", "),
+);
 
-  // Create all gallery items
-  for (const item of galleryItems) {
-    await prisma.galleryItem.create({
-      data: item,
-    });
-  }
+const sql = `INSERT INTO gallery_items (title, description, category, image, is_available, sort_order, created_at, updated_at)
+SELECT * FROM (VALUES
+${rows.map((row) => `  (${row})`).join(",\n")}
+)
+WHERE NOT EXISTS (SELECT 1 FROM gallery_items);
+`;
 
-  console.log(`Created ${galleryItems.length} gallery items.`);
-}
-
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+writeFileSync(new URL("./seed.sql", import.meta.url), sql);
+console.log(`Wrote prisma/seed.sql with ${galleryItems.length} gallery items.`);

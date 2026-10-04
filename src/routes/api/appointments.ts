@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Emails are skipped when RESEND_API_KEY is not set.
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
 
 // Sender: use verified domain (e.g. noreply@zlatarna-popovic.ba) to deliver to customers.
 // With onboarding@resend.dev, Resend only delivers to the email you signed up with.
@@ -118,7 +121,7 @@ async function POST(request: Request) {
     const contactEmail =
       process.env.CONTACT_EMAIL || "info@zlatarna-popovic.ba";
 
-    await resend.emails.send({
+    await resend?.emails.send({
       from: FROM_EMAIL,
       to: contactEmail,
       subject: `Nova rezervacija termina - ${name}`,
@@ -221,7 +224,7 @@ async function POST(request: Request) {
     // Send confirmation to user (requires verified domain – see RESEND_FROM_EMAIL in .env)
     const customerEmail = String(email).trim().toLowerCase();
     try {
-      const userEmailResult = await resend.emails.send({
+      const userEmailResult = await resend?.emails.send({
         from: FROM_EMAIL,
         to: customerEmail,
         subject: "Vaš termin je zaprimljen - Zlatarna Popović",
@@ -313,7 +316,7 @@ async function POST(request: Request) {
         </html>
       `,
       });
-      if (!userEmailResult.data?.id) {
+      if (userEmailResult && !userEmailResult.data?.id) {
         console.error("Resend user email failed:", userEmailResult.error);
       }
     } catch (userEmailError) {

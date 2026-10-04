@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Resend } from "resend";
 import { prisma } from "@/lib/prisma";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Emails are skipped when RESEND_API_KEY is not set.
+const resend = process.env.RESEND_API_KEY
+  ? new Resend(process.env.RESEND_API_KEY)
+  : null;
 const FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL || "Zlatarna Popović <onboarding@resend.dev>";
 
@@ -59,7 +62,7 @@ async function POST(request: Request) {
     const contactEmail =
       process.env.CONTACT_EMAIL || "info@zlatarna-popovic.ba";
 
-    await resend.emails.send({
+    await resend?.emails.send({
       from: FROM_EMAIL,
       to: contactEmail,
       subject: `Novi upit od ${name}`,
@@ -131,7 +134,7 @@ async function POST(request: Request) {
     });
 
     // Send confirmation to user
-    await resend.emails.send({
+    await resend?.emails.send({
       from: FROM_EMAIL,
       to: email.trim(),
       subject: "Primili smo vaš upit - Zlatarna Popović",

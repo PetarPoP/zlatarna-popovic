@@ -1,17 +1,14 @@
-import { PrismaNeonHttp } from "@prisma/adapter-neon";
+import { env } from "cloudflare:workers";
+import { PrismaD1 } from "@prisma/adapter-d1";
 import { PrismaClient } from "@/generated/prisma/client";
 
-// The Neon HTTP driver sends each query as a stateless fetch, so one client
-// can serve many requests on Cloudflare Workers (a WebSocket pool cannot).
+// The database is the Cloudflare D1 binding `DB` (see wrangler.jsonc).
 // The client is created on first use, after the Worker has its environment.
 function createClient() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_URL is not set");
+  if (!env.DB) {
+    throw new Error("D1 binding DB is not configured");
   }
-  return new PrismaClient({
-    adapter: new PrismaNeonHttp(connectionString, {}),
-  });
+  return new PrismaClient({ adapter: new PrismaD1(env.DB) });
 }
 
 let client: PrismaClient | undefined;
