@@ -31,8 +31,14 @@ npm run deploy            # build, deploy, apply D1 migrations
 npm run db:seed:remote    # optional, once: sample gallery items
 ```
 
-The first deploy creates the D1 database `zlatarna-popovic` automatically.
-`npm run deploy` prints the live `*.workers.dev` URL. Add a custom domain
+The D1 database `zlatarna-popovic` already exists (its id is in
+`wrangler.jsonc`), with the tables and sample gallery in place.
+`npm run deploy` prints the live `*.workers.dev` URL.
+
+Alternatively, connect the repo once in the Cloudflare dashboard (Workers &
+Pages → Create → Import a repository, build command `npm run build`, deploy
+command `npx wrangler deploy`) and every push to `master` deploys itself. New
+migrations then still need `npm run db:migrate:remote`. Add a custom domain
 under the Worker's Settings → Domains & Routes.
 
 Settings:

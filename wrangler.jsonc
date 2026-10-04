@@ -5,12 +5,13 @@
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  // D1 database. The first `wrangler deploy` creates it automatically and
-  // `npm run db:migrate:remote` creates the tables.
+  // D1 database (tables come from migrations/, applied by `npm run deploy`
+  // or `npm run db:migrate:remote`).
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "zlatarna-popovic",
+      "database_id": "f3a04f5a-dc5f-41c2-ba92-f6af855d4f25",
       "migrations_dir": "migrations"
     }
   ],
