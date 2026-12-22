@@ -20,7 +20,8 @@ export default defineConfig({
       // By id: the token of Cloudflare's Git builds can't look a database up by name.
       // The database `zlatarna-popovic` belongs to the previous site.
       DB: bindings.d1({ id: '8b4e6644-47b4-487d-b0a1-6cf4b5dff3a3' }),
-      MEDIA: bindings.r2({ name: `${name}-media` }),
+      SESSION: bindings.kv({ id: '80f933a71860452fb778618a937efbf0' }),
+      MEDIA:bindings.r2({ name: `${name}-media` }),
       // Tells src/worker.ts that a new version is live, so it can clear the page cache.
       CF_VERSION_METADATA: bindings.versionMetadata(),
       EMDASH_ROOMS: bindings.durableObject({ worker: name, exportName: 'EmDashRoom' }),
