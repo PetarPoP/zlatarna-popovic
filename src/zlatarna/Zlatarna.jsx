@@ -65,7 +65,7 @@ function Pieces() {
             const { size, shift, tilt } = RHYTHM[i % RHYTHM.length];
             return (
               <figure key={piece.id} style={{ '--size': size, '--shift': shift, '--tilt': `${tilt}deg` }}>
-                <img src={piece.src} alt={piece.name} width="1000" height="1000" loading="lazy" decoding="async" />
+                <img src={piece.src} alt={piece.name} width="1000" height="1000" fetchPriority="low" decoding="async" />
                 <figcaption><b>{piece.name}</b><span>{piece.note}</span></figcaption>
               </figure>
             );
