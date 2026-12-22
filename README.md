@@ -43,7 +43,9 @@ Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
 | Što | Gdje |
 | --- | --- |
 | Izbornik, usluge, boje zlata, izvorni tekstovi | `src/zlatarna/content.js` |
-| Skrol, film i animacije | `src/zlatarna/scene.js`, `src/zlatarna/text-effects.js` |
+| Skrol i redoslijed scena | `src/zlatarna/scene.js` |
+| Dolazak i odlazak teksta | `src/zlatarna/arrivals.js`, `src/zlatarna/text-effects.js` |
+| Slova za gravuru, poveznica na galeriju (`SHOW_GALLERY`) | `src/zlatarna/content.js` |
 | Izgled | `src/zlatarna/zlatarna.css` |
 | Čitanje iz CMS-a | `src/lib/content.ts` |
 | Provjera i spremanje termina | `src/lib/bookings.ts` |
@@ -51,7 +53,8 @@ Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
 - Koraka zlata mora biti pet, jer su vezani za film.
 - Slike kamenja se zovu `k_zlato_kamen.webp`. Iskre su namještene na kamen u `SPARKLES` u `StonePicker.jsx`.
 - Uz novu sliku privjeska treba promijeniti i položaj gravure: `.pendant canvas` u `zlatarna.css`.
-- Fotografija za gravuru ne odlazi s uređaja. Ako se to promijeni, promijeniti i rečenicu ispod gumba.
+- Skrol samo bira scenu, a animacija se uvijek odigra do kraja. `RING_SCENES` i `WATCH_SCENES` u `scene.js`
+  kažu na kojem dijelu filma scena smije stajati: samo na cijelom prstenu i cijelom satu.
 - Animacije se prikazuju svima, i kad je u sustavu uključeno „smanji kretanje“.
 
 ## Objava

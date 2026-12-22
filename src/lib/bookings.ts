@@ -1,11 +1,11 @@
 // Booking requests. They share the D1 database with EmDash but are not CMS content, so no public API returns them.
 import { env } from 'cloudflare:workers';
-import { TIME_ZONE, services } from '../zlatarna/content.js';
+import { TIME_ZONE, isEmail, services } from '../zlatarna/content.js';
 import { timesOn } from '../zlatarna/hours.js';
 import type { Content } from './content';
 
 const TABLES = [
-  `CREATE TABLE IF NOT EXISTS bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT (datetime('now')), status TEXT NOT NULL DEFAULT 'novi', service TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, note TEXT NOT NULL DEFAULT '')`,
+  `CREATE TABLE IF NOT EXISTS bookings (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT (datetime('now')), status TEXT NOT NULL DEFAULT 'novi', service TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS booking_attempts (visitor TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE INDEX IF NOT EXISTS booking_attempts_visitor ON booking_attempts (visitor, created_at)`,
 ];
@@ -30,6 +30,7 @@ export interface Booking {
   time: string;
   name: string;
   phone: string;
+  email: string;
   note: string;
 }
 
@@ -42,6 +43,7 @@ export function readBooking(d: Record<string, unknown>): Booking {
     time: clip(d.time, 5),
     name: clip(d.name, 80),
     phone: clip(d.phone, 40),
+    email: clip(d.email, 120),
     note: clip(d.note, 500),
   };
 }
@@ -62,6 +64,7 @@ export function findProblem(b: Booking, hours: Content['hours'], now = new Date(
   const weekday = bookableWeekday(b.date, now);
   if (weekday < 0 || !timesOn(hours[weekday]).includes(b.time)) return 'Taj termin nije moguće odabrati. Odaberite drugi dan ili sat.';
   if (!b.name || b.phone.replace(/\D/g, '').length < 6) return 'Upišite ime i broj telefona.';
+  if (!isEmail(b.email) || !b.note) return 'Upišite e-mail adresu i napomenu.';
   return undefined;
 }
 
@@ -83,4 +86,4 @@ export async function isTooMany(db: D1Database, ip: string) {
 }
 
 export const saveBooking = (db: D1Database, b: Booking) =>
-  db.prepare('INSERT INTO bookings (service, date, time, name, phone, note) VALUES (?, ?, ?, ?, ?, ?)').bind(b.service, b.date, b.time, b.name, b.phone, b.note).run();
+  db.prepare('INSERT INTO bookings (service, date, time, name, phone, email, note) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(b.service, b.date, b.time, b.name, b.phone, b.email, b.note).run();

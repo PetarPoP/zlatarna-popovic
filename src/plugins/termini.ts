@@ -21,6 +21,7 @@ const bookingBlock = (b: Row): Block => ({
       type: 'fields',
       fields: [
         { label: 'Telefon', value: b.phone },
+        { label: 'E-mail', value: b.email || '-' },
         { label: 'Zbog čega', value: b.service },
         { label: 'Napomena', value: b.note || '-' },
         { label: 'Poslano', value: when(b.created_at) },
@@ -36,7 +37,7 @@ const bookingBlock = (b: Row): Block => ({
           action_id: 'delete',
           value: b.id,
           style: 'danger',
-          confirm: { title: 'Obrisati ovaj upit?', text: 'Ime, telefon i napomena brišu se zauvijek.', confirm: 'Obriši upit', deny: 'Odustani', style: 'danger' },
+          confirm: { title: 'Obrisati ovaj upit?', text: 'Ime, telefon, e-mail i napomena brišu se zauvijek.', confirm: 'Obriši upit', deny: 'Odustani', style: 'danger' },
         },
       ],
     },

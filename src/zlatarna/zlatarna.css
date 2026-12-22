@@ -20,7 +20,6 @@
   font: 400 18px/1.5 'Hanken Grotesk', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-html:has(.zlatarna) { scroll-behavior: smooth; }
 body:has(.zlatarna) { margin: 0; background: #0e0806; }
 
 /* Basics */
@@ -29,13 +28,13 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna fieldset { min-width: 0; }
 .zlatarna legend { padding: 0; }
 .zlatarna :is(img, svg, canvas) { display: block; }
-.zlatarna :is(button, input) { font: inherit; color: inherit; }
+.zlatarna :is(button, input, select) { font: inherit; color: inherit; }
 .zlatarna button { padding: 0; border: 0; background: none; cursor: pointer; }
 .zlatarna button:disabled { opacity: .36; cursor: default; }
 .zlatarna a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 @media (hover: hover) { .zlatarna a:hover { color: #80531a; } }
 @media (hover: hover) { .zlatarna .dark a:hover { color: #f0c98b; } }
-.zlatarna :is(a, button, input):focus-visible, .zlatarna input[type=file]:focus-visible + label { outline: 2px solid #c98f45; outline-offset: 4px; border-radius: 3px; }
+.zlatarna :is(a, button, input, select):focus-visible {outline: 2px solid #c98f45; outline-offset: 4px; border-radius: 3px; }
 .zlatarna .dark { color: var(--cream); }
 .zlatarna .wide { padding-inline: var(--side); }
 .zlatarna .only-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -48,7 +47,6 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .word { display: inline-block; white-space: nowrap; }
 .zlatarna .letter { display: inline-block; }
 .zlatarna [data-effect=roll] .word { overflow: hidden; margin: -.16em -.03em -.2em; padding: .16em .03em .2em; }
-.zlatarna .quiet { max-width: 27em; color: #c9d6cc; font-size: 17px; }
 .zlatarna .soft { color: var(--ink-soft); }
 .zlatarna .error { color: #9a2a12; font-weight: 600; }
 .zlatarna .dark .error { color: #ffb59e; }
@@ -78,11 +76,13 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* 1. From a piece of gold to wedding bands */
-.zlatarna .story { position: relative; background: var(--night); }
-.zlatarna .stage { position: absolute; inset: 0; pointer-events: none; }
-.zlatarna .stage canvas { position: sticky; top: 0; width: 100%; height: var(--u); }
-.zlatarna .story section { position: relative; min-height: calc(var(--u) * (1 + var(--stay))); }
-.zlatarna .pin { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: var(--u); }
+.zlatarna .story { position: relative; height: calc(var(--u) * 5.25); background: var(--night); }
+.zlatarna .story-pin { position: sticky; top: 0; height: var(--u); overflow: hidden; }
+.zlatarna .story-pin canvas { width: 100%; height: 100%; }
+.zlatarna .story-step { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+/* Only the sentence that is on. Screen readers still get them all. */
+.zlatarna [data-step]:not([data-on]) :is([aria-hidden=true], [data-fade]) { visibility: hidden; }
+.zlatarna [data-step]:not([data-on]) { pointer-events: none; }
 .zlatarna .story .display { max-width: 6.9em; font-size: clamp(46px, 6.9vw, 118px); }
 .zlatarna .story p { max-width: 25em; margin-top: 24px; color: #ebdcc8; font-size: clamp(18px, 1.5vw, 22px); }
 .zlatarna .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
@@ -93,7 +93,25 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .engraving-head .body { margin-top: 0; }
 .zlatarna .band { width: min(100%, 1500px); height: auto; margin: calc(var(--u) * .03) auto 0; overflow: visible; font-family: Forum, serif; letter-spacing: .012em; }
 .zlatarna .engraving-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 30px; }
-.zlatarna .engraving-form label { flex: 1 1 320px; font-weight: 500; }
+.zlatarna .engraving-form label { font-weight: 500; }
+.zlatarna .engraving-words { position: relative; flex: 1 1 320px; }
+.zlatarna .engraving-words .error { position: absolute; top: 100%; }
+.zlatarna .engraving-font { flex: 0 1 240px; }
+.zlatarna select.field { cursor: pointer; }
+.zlatarna select.field option { background: var(--green); color: var(--cream); }
+/* The list in the page's own colours, opening from the field. Other browsers show their usual list. */
+@supports (appearance: base-select) {
+  .zlatarna select.field, .zlatarna select.field::picker(select) { appearance: base-select; }
+  .zlatarna select.field { display: flex; align-items: center; justify-content: space-between; }
+  .zlatarna select.field::picker-icon { content: ''; width: 9px; height: 9px; margin: -5px 5px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .2s, margin .2s; }
+  .zlatarna select.field:open::picker-icon { margin-top: 5px; rotate: 225deg; }
+  .zlatarna select.field::picker(select) { margin-block: 8px; padding: 6px; border: 1px solid rgba(246, 239, 228, .3); border-radius: 2px; background: #103229; box-shadow: 0 24px 50px rgba(0, 10, 7, .5); opacity: 0; scale: .96; transform-origin: top; transition: opacity .14s, scale .14s, display .14s allow-discrete, overlay .14s allow-discrete; }
+  .zlatarna select.field:open::picker(select) { opacity: 1; scale: 1; transition-duration: .12s, .2s, .2s, .2s; }
+  @starting-style { .zlatarna select.field:open::picker(select) { opacity: 0; scale: .96; } }
+  .zlatarna select.field option { min-height: 48px; padding: 0 14px; border-radius: 2px; background: none; font-size: 24px; cursor: pointer; }
+  .zlatarna select.field option:is(:hover, :focus-visible) { background: var(--cream); color: var(--green); outline: 0; }
+  .zlatarna select.field option::checkmark { order: 1; margin-left: auto; font-family: 'Hanken Grotesk', sans-serif; font-size: 18px; }
+}
 
 /* 3. Your photo on a pendant */
 .zlatarna .photo { position: relative; overflow: hidden; padding-bottom: calc(var(--u) * .16); background: var(--green); }
@@ -101,13 +119,11 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .pendant { position: relative; justify-self: center; width: min(100%, calc(var(--u) * 1.18)); margin-top: calc(var(--u) * -.04); }
 .zlatarna .pendant img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); filter: drop-shadow(0 40px 36px rgba(0, 10, 7, .55)); }
 /* The flat face of the pendant in privjesak.webp. A new picture needs new numbers. */
-.zlatarna .pendant canvas { position: absolute; left: 21.7%; top: 37.2%; width: 56.6%; aspect-ratio: 1; border-radius: 50%; touch-action: pan-y; }
+.zlatarna .pendant canvas { position: absolute; left: 21.7%; top: 37.2%; width: 56.6%; aspect-ratio: 1; border-radius: 50%; }
 .zlatarna .photo-tools { position: relative; display: grid; justify-items: start; gap: 18px; margin-top: 32px; }
-.zlatarna .photo-zoom { display: grid; gap: 8px; width: min(100%, 320px); }
-.zlatarna .photo-zoom input { width: 100%; height: 44px; accent-color: var(--gold); }
 
 /* 4. Rings that slide sideways */
-.zlatarna .pieces { position: relative; height: calc(var(--u) * 3.1); }
+.zlatarna .pieces { position: relative; height: calc(var(--u) * (1 + .75 * var(--stops, 3))); } /* --stops comes from scene.js */
 .zlatarna .pieces-pin { position: sticky; top: 0; display: flex; align-items: center; height: var(--u); overflow: hidden; }
 .zlatarna .big-word { position: absolute; left: 4vw; bottom: -.16em; color: #d3dacf; font-size: clamp(200px, 35vw, 640px); letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
 .zlatarna .rail { position: relative; display: flex; align-items: center; gap: clamp(30px, 5vw, 96px); width: max-content; padding: 0 9vw 0 var(--side); }
@@ -115,6 +131,8 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .rail-head .display { font-size: clamp(46px, 5.4vw, 92px); }
 .zlatarna .rail-head .link { margin-top: 14px; }
 .zlatarna .rail figure { width: calc(var(--size) * min(var(--u) * .6, 42vw)); transform: translateY(calc(var(--shift) * var(--u))); }
+.zlatarna .rail > * { transition: opacity .5s; }
+.zlatarna .rail > [data-cut] { opacity: 0; }
 .zlatarna .rail img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 34px 26px rgba(28, 44, 34, .2)); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 @media (hover: hover) { .zlatarna .rail figure:hover img { transform: translateY(-10px) scale(1.05) rotate(var(--tilt)); } }
 .zlatarna .rail b { display: block; font: 400 clamp(28px, 2.5vw, 42px)/1.05 Forum, serif; letter-spacing: -.015em; }
@@ -148,7 +166,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .stone-text { min-height: 3em; margin-top: 8px; }
 
 /* 6. Watch that puts itself together */
-.zlatarna .watch { position: relative; height: calc(var(--u) * 4); background: var(--green); }
+.zlatarna .watch { position: relative; height: calc(var(--u) * 3.7); background: var(--green); }
 .zlatarna .watch-pin { position: sticky; top: 0; height: var(--u); overflow: hidden; }
 .zlatarna .watch-picture { position: absolute; inset: 0 0 0 auto; width: 62%; }
 .zlatarna .watch-picture canvas { width: 100%; height: 100%; }
@@ -188,7 +206,10 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
   .zlatarna header nav a:not(.button) { display: none; }
   .zlatarna .name { font-size: 23px; }
 
-  .zlatarna .pin { justify-content: flex-end; padding-bottom: calc(var(--u) * .075); }
+  .zlatarna .engraving-form .button { flex: 1 1 100%; }
+  .zlatarna .engraving-font { flex: 1 1 100%; }
+  .zlatarna .engraving-words .error { position: static; }
+  .zlatarna .story-step { justify-content: flex-end; padding-bottom: calc(var(--u) * .075); }
   .zlatarna .story .display { font-size: clamp(44px, 13vw, 60px); }
   .zlatarna .story p { margin-top: 16px; }
   .zlatarna .actions { margin-top: 24px; }
@@ -204,6 +225,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
   .zlatarna .rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 10px; width: 100%; padding: 0 20px; }
   .zlatarna .rail-head { grid-column: 1 / -1; width: auto; }
   .zlatarna .rail figure { width: 100%; transform: none; }
+  .zlatarna .rail > [data-cut] { opacity: 1; }
   .zlatarna .rail b { font-size: 25px; }
   .zlatarna .rail figcaption span { font-size: 16px; }
 
@@ -231,7 +253,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna form .error { margin-top: 8px; font-size: 16px; line-height: 1.35; }
 
 /* Text and space that must not jump */
-.zlatarna :is(.body, .soft, .quiet, .story p, .thanks) { text-wrap: pretty; }
+.zlatarna :is(.body, .soft, .story p, .thanks) { text-wrap: pretty; }
 .zlatarna .small { margin-top: 6px; font-size: 15px; }
 .zlatarna dd { font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
 .zlatarna .calendar { min-height: 356px; }

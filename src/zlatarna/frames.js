@@ -40,15 +40,17 @@ export class Frames {
   }
 
   #want(i) {
-    if (!this.packed || i < 0 || i >= this.count || this.open.has(i) || this.busy.has(i) || this.busy.size > 5) return;
-    const bytes = Uint8Array.from(atob(this.packed[i]), (c) => c.charCodeAt(0));
+    if (!this.packed || i < 0 || i >= this.count || this.open.has(i) || this.busy.has(i) || this.busy.size > 7) return;
+    const text = atob(this.packed[i]);
+    const bytes = new Uint8Array(text.length);
+    for (let k = 0; k < text.length; k++) bytes[k] = text.charCodeAt(k);
     this.#unpack(i, new Blob([bytes], { type: 'image/webp' }));
   }
 
   // Closest picture that is ready. direction = 1 or -1, where the scroll is going
   get(i, direction, keep) {
     this.#want(i);
-    for (let k = 1; k < 9; k++) {
+    for (let k = 1; k < 15; k++) {
       this.#want(i + k * direction);
       if (k < 4) this.#want(i - k * direction);
     }

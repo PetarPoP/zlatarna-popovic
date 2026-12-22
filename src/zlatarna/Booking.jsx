@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AnimatedText from './AnimatedText.jsx';
-import { services } from './content.js';
+import { isEmail, services } from './content.js';
 import { useContent } from './content-context.js';
 import { hoursText, timesOn } from './hours.js';
 import { sendBooking } from './send-booking.js';
@@ -89,8 +89,12 @@ const CHECKS = [
   ['time', (b) => b.time, 'Odaberite sat.'],
   ['name', (b) => b.name, 'Upišite ime, da znamo koga očekujemo.'],
   ['phone', (b) => b.phone.replace(/\D/g, '').length >= 6, 'Upišite broj telefona na koji vam možemo potvrditi termin.'],
+  ['email', (b) => isEmail(b.email), 'Upišite cijelu e-mail adresu, npr. ana@primjer.com.'],
+  ['note', (b) => b.note, 'Napišite ukratko što trebate.'],
 ];
-const findErrors = (booking) => Object.fromEntries(CHECKS.filter(([, isGood]) => !isGood(booking)).map(([field, , message]) => [field, message]));
+/** The message for each field that is not right. `only` = check just that field. */
+const findErrors = (booking, only) =>
+  Object.fromEntries(CHECKS.filter(([field, isGood]) => (!only || field === only) && !isGood(booking)).map(([field, , message]) => [field, message]));
 
 function Contact() {
   const { shop, hours } = useContent();
@@ -122,9 +126,17 @@ function BookingForm({ request, onDone }) {
     if (!request) return;
     if (request.service) setService(request.service);
     note.current.value = request.note;
+    clear('service');
+    clear('note');
   }, [request]);
 
   const clear = (field) => setErrors(({ [field]: _, ...rest }) => rest);
+  // Something typed wrong is said on leaving the field, something left empty only on sending
+  const checkTyped = ({ target: { name, value } }) => {
+    const message = value.trim() && findErrors({ [name]: value.trim() }, name)[name];
+    if (message) setErrors((old) => ({ ...old, [name]: message }));
+  };
+  const typing = (name) => ({ name, required: true, error: errors[name], onChange: () => clear(name), onBlur: checkTyped });
   const summary = [service, day && longDate(day), time && `u ${time}`].filter(Boolean).join(', ');
 
   const submit = async (event) => {
@@ -174,9 +186,10 @@ function BookingForm({ request, onDone }) {
         </fieldset>
       </div>
       <div className="fields">
-        <Field label="Ime i prezime" name="name" type="text" autoComplete="name" maxLength={80} error={errors.name} onChange={() => clear('name')} />
-        <Field label="Telefon" name="phone" type="tel" autoComplete="tel" maxLength={40} error={errors.phone} onChange={() => clear('phone')} />
-        <div className="full"><label>Napomena<input ref={note} className="field" type="text" name="note" maxLength={500} /></label></div>
+        <Field label="Ime i prezime" type="text" autoComplete="name" maxLength={80} className="full" {...typing('name')} />
+        <Field label="Telefon" type="tel" autoComplete="tel" maxLength={40} {...typing('phone')} />
+        <Field label="E-mail" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={120} {...typing('email')} />
+        <Field label="Napomena" type="text" maxLength={500} className="full" ref={note} {...typing('note')} />
         {/* Only robots fill this in */}
         <div className="only-read" aria-hidden="true"><label>Web<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
       </div>
@@ -184,7 +197,7 @@ function BookingForm({ request, onDone }) {
       <div className="send">
         <div>
           <p aria-live="polite">{summary || 'Odaberite uslugu, dan i sat.'}</p>
-          <p className="soft small">Ime i telefon koristimo samo za dogovor termina.</p>
+          <p className="soft small">Sva polja su obavezna. Podatke koristimo samo za dogovor termina.</p>
         </div>
         <button className="button green" type="submit" aria-disabled={sending} aria-busy={sending}><span>Pošalji upit</span></button>
       </div>

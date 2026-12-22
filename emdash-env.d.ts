@@ -81,7 +81,6 @@ export interface Text {
   engraving_title?: string;
   engraving_text?: string;
   engraving_start?: string;
-  engraving_ideas?: string;
   photo_title?: string;
   photo_text?: string;
   pieces_title?: string;

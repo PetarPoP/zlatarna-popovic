@@ -18,11 +18,26 @@ export const services = {
   appraisal: 'Procjena vrijednosti',
 };
 
+/** Used by both the form and the server. */
+export const isEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
 export const golds = [
   { id: 'zuto', label: 'Žuto', name: 'Žuto zlato', color: 'linear-gradient(135deg, #ffe3a6, #c98a35)' },
   { id: 'bijelo', label: 'Bijelo', name: 'Bijelo zlato', color: 'linear-gradient(135deg, #fff, #a9acaa)' },
   { id: 'ruza', label: 'Ružičasto', name: 'Ružičasto zlato', color: 'linear-gradient(135deg, #ffd9c2, #c67c5a)' },
 ];
+
+// Letters for the engraving, the first one is on the ring at the start. A new font is imported in TextEngraving.jsx.
+export const engravingFonts = [
+  { label: 'Klasična', family: 'Forum' },
+  { label: 'Elegantna', family: 'Playfair Display' },
+  { label: 'Rimska', family: 'Cinzel' },
+  { label: 'Pisana', family: 'Great Vibes' },
+  { label: 'Rukopis', family: 'Caveat' },
+];
+
+// The gallery page works, but nothing links to it until all the pieces are in it.
+export const SHOW_GALLERY = false;
 
 export const TIME_ZONE = 'Europe/Sarajevo';
 export const NAME = 'Zlatarna Popović';
@@ -37,29 +52,27 @@ export const defaults = {
   // By weekday, 0 is Sunday. null = closed.
   hours: [null, [9, 18], [9, 18], [9, 18], [9, 18], [9, 18], [9, 14]],
 
-  // Five steps, tied to the animation. `stay` = how many extra screens the step lasts.
+  // Five steps, tied to the animation.
   story: [
-    { title: 'Sve počne od jednog komada zlata.', text: 'Vere, graviranje i nakit u Livnu, od 1990. godine.', stay: 0.6 },
-    { title: 'Dok je vruće, sluša ruku.', text: 'Zagrijemo ga i polako izvučemo.', stay: 0.55 },
-    { title: 'Zatvorimo ga u krug.', text: 'Bez početka i bez kraja.', stay: 0.65 },
-    { title: 'I komad zlata postane vera.', text: 'Jedan komad, bez spoja koji bi se vidio.', stay: 0.65 },
-    { title: 'Vaš pečat za cijeli život.', text: 'Uspomena na dan kad ste rekli da, na ruci svaki dan poslije.', stay: 1.2 },
+    { title: 'Sve počne od jednog komada zlata.', text: 'Obiteljska tradicija od 1917. Vere, graviranje i nakit u Livnu.' },
+    { title: 'Dok je vruće, sluša ruku.', text: 'Zagrijemo ga i polako izvučemo.' },
+    { title: 'Zatvorimo ga u krug.', text: 'Bez početka i bez kraja.' },
+    { title: 'I komad zlata postane vera.', text: 'Jedan komad, bez spoja koji bi se vidio.' },
+    { title: 'Vaš pečat za cijeli život.', text: 'Uspomena na dan kad ste rekli da, na ruci svaki dan poslije.' },
   ],
 
   textEngraving: {
     title: 'Riječ koja ostaje.',
-    text: 'Laserom graviramo vere, narukvice i privjeske. Upišite ime, datum ili poruku i odmah vidite kako izgleda u zlatu.',
+    text: 'Laserom graviramo vere, narukvice i privjeske. Upišite ime, datum ili poruku, odaberite slova i pogledajte kako izgleda u zlatu.',
     start: 'Zauvijek tvoja',
-    ideas: ['Zauvijek', '14. 2. 2027.', 'Ana i Marko'],
   },
 
   photoEngraving: {
     title: 'Da voljena osoba uvijek bude blizu vas.',
-    text: 'Na lančić graviramo i fotografiju. Stavite svoju i pogledajte je u zlatu.',
+    text: 'Na lančić graviramo i fotografiju. Donesite svoju, a mi je prenesemo u zlato.',
     examples: [
       { label: 'Par', src: asset('par.png') },
       { label: 'Ljubimac', src: asset('ljubimac.png') },
-      { label: 'Otisak prsta', src: asset('otisak.png') },
     ],
   },
 
@@ -83,7 +96,7 @@ export const defaults = {
 
   watch: {
     titles: ['Svaki zupčanik ima svoj posao.', 'Svaka kazaljka svoj ritam.', 'A vrijeme je vaše.'],
-    text: 'Klasični i moderni satovi, s ručnom završnom obradom.',
+    text: 'Klasični i moderni satovi.',
   },
 
   booking: {

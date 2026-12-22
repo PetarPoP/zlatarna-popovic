@@ -5,7 +5,7 @@ import OpenNow from './OpenNow.jsx';
 import PhotoEngraving from './PhotoEngraving.jsx';
 import StonePicker from './StonePicker.jsx';
 import TextEngraving from './TextEngraving.jsx';
-import { NAME, menu, services } from './content.js';
+import { NAME, SHOW_GALLERY, menu, services } from './content.js';
 import { ContentContext, useContent } from './content-context.js';
 import { mountScene } from './scene.js';
 import './zlatarna.css';
@@ -25,11 +25,11 @@ const Menu = () => menu.map((item) => <a key={item.href} href={item.href}>{item.
 function Story({ ask }) {
   const { story } = useContent();
   return (
-    <div className="story dark" data-story>
-      <div className="stage" aria-hidden="true"><canvas /></div>
-      {story.map((step, i) => (
-        <section key={i} data-step style={{ '--stay': step.stay }}>
-          <div className="pin wide">
+    <section className="story dark" data-story>
+      <div className="story-pin">
+        <canvas aria-hidden="true" />
+        {story.map((step, i) => (
+          <div key={i} className="wide story-step" data-step data-on={i === 0 ? '' : undefined}>
             <AnimatedText as={i === 0 ? 'h1' : 'h2'} className="display" effect="forge">{step.title}</AnimatedText>
             <AnimatedText as="p" effect="words">{step.text}</AnimatedText>
             {i === 0 && (
@@ -44,9 +44,9 @@ function Story({ ask }) {
               </div>
             )}
           </div>
-        </section>
-      ))}
-    </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -59,7 +59,7 @@ function Pieces() {
         <div className="rail" data-rail>
           <div className="rail-head">
             <AnimatedText className="display" effect="roll">{piecesTitle}</AnimatedText>
-            <a className="link" href="/gallery">Cijela galerija</a>
+            {SHOW_GALLERY && <a className="link" href="/gallery">Cijela galerija</a>}
           </div>
           {pieces.map((piece, i) => {
             const { size, shift, tilt } = RHYTHM[i % RHYTHM.length];
@@ -83,12 +83,12 @@ function Watch() {
       <div className="watch-pin">
         <div className="watch-picture" role="img" aria-label="Zlatni sat sa zelenim brojčanikom sastavlja se dio po dio"><canvas /></div>
         {watch.titles.map((title, i) => (
-          <div key={i} className="wide watch-title" data-watch-title>
+          <div key={i} className="wide watch-title" data-step>
             <AnimatedText as={i === 0 ? 'h2' : 'h3'} className="display title" effect="click">{title}</AnimatedText>
             {i === watch.titles.length - 1 && (
               <>
                 <AnimatedText as="p" className="body" effect="words">{watch.text}</AnimatedText>
-                <OpenNow />
+                <div data-fade><OpenNow /></div>
               </>
             )}
           </div>
@@ -100,12 +100,11 @@ function Watch() {
 
 export default function Zlatarna({ content }) {
   const root = useRef(null);
-  const reveals = useRef({});
   const [request, setRequest] = useState(null);
   // Links around the page fill in the booking form
   const ask = (service, note) => setRequest({ service, note });
 
-  useEffect(() => mountScene(root.current, reveals.current), []);
+  useEffect(() => mountScene(root.current), []);
   // The gallery links here with the name of a piece
   useEffect(() => {
     const piece = new URLSearchParams(window.location.search).get('komad');
@@ -124,8 +123,8 @@ export default function Zlatarna({ content }) {
         </header>
         <main>
           <Story ask={ask} />
-          <TextEngraving reveals={reveals} ask={ask} />
-          <PhotoEngraving reveals={reveals} ask={ask} />
+          <TextEngraving ask={ask} />
+          <PhotoEngraving ask={ask} />
           <Pieces />
           <StonePicker ask={ask} />
           <Watch />

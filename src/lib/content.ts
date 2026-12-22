@@ -50,14 +50,12 @@ const toExample = ({ data: d }: Row) => ({ label: text(d.title), src: picture(d)
 function toTexts(d: Data) {
   const say = (field: string, original: string) => typeset(text(d[field]) || original);
   const { story, textEngraving, photoEngraving, stones, watch, booking } = defaults;
-  const ideas = text(d.engraving_ideas).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   return {
     story: story.map((step, i) => ({ ...step, title: say(`story${i + 1}_title`, step.title), text: say(`story${i + 1}_text`, step.text) })),
     textEngraving: {
       title: say('engraving_title', textEngraving.title),
       text: say('engraving_text', textEngraving.text),
       start: text(d.engraving_start) || textEngraving.start,
-      ideas: ideas.length ? ideas : textEngraving.ideas,
     },
     photoEngraving: { title: say('photo_title', photoEngraving.title), text: say('photo_text', photoEngraving.text) },
     piecesTitle: say('pieces_title', defaults.piecesTitle),

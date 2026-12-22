@@ -309,11 +309,6 @@
           }
         },
         {
-          "slug": "engraving_ideas",
-          "label": "Graviranje: prijedlozi, svaki u svom redu",
-          "type": "text"
-        },
-        {
           "slug": "photo_title",
           "label": "Slika na privjesku: naslov",
           "type": "string"
@@ -482,16 +477,6 @@
           "design_image": "ljubimac.png",
           "order": 20
         }
-      },
-      {
-        "id": "examples-otisak",
-        "slug": "otisak",
-        "status": "published",
-        "data": {
-          "title": "Otisak prsta",
-          "design_image": "otisak.png",
-          "order": 30
-        }
       }
     ],
     "shop": [
@@ -521,7 +506,7 @@
         "data": {
           "title": "Tekstovi naslovnice",
           "story1_title": "Sve počne od jednog komada zlata.",
-          "story1_text": "Vere, graviranje i nakit u Livnu, od 1990. godine.",
+          "story1_text": "Obiteljska tradicija od 1917. Vere, graviranje i nakit u Livnu.",
           "story2_title": "Dok je vruće, sluša ruku.",
           "story2_text": "Zagrijemo ga i polako izvučemo.",
           "story3_title": "Zatvorimo ga u krug.",
@@ -531,11 +516,10 @@
           "story5_title": "Vaš pečat za cijeli život.",
           "story5_text": "Uspomena na dan kad ste rekli da, na ruci svaki dan poslije.",
           "engraving_title": "Riječ koja ostaje.",
-          "engraving_text": "Laserom graviramo vere, narukvice i privjeske. Upišite ime, datum ili poruku i odmah vidite kako izgleda u zlatu.",
+          "engraving_text": "Laserom graviramo vere, narukvice i privjeske. Upišite ime, datum ili poruku, odaberite slova i pogledajte kako izgleda u zlatu.",
           "engraving_start": "Zauvijek tvoja",
-          "engraving_ideas": "Zauvijek\n14. 2. 2027.\nAna i Marko",
           "photo_title": "Da voljena osoba uvijek bude blizu vas.",
-          "photo_text": "Na lančić graviramo i fotografiju. Stavite svoju i pogledajte je u zlatu.",
+          "photo_text": "Na lančić graviramo i fotografiju. Donesite svoju, a mi je prenesemo u zlato.",
           "pieces_title": "Najtraženije vere i zaručničko prstenje.",
           "stones_title": "Koji kamen za veliko pitanje?",
           "stone_moissanite": "Iskri najjače, s puno boja u svjetlu. Gotovo jednako tvrd kao dijamant.",
@@ -544,7 +528,7 @@
           "watch_title1": "Svaki zupčanik ima svoj posao.",
           "watch_title2": "Svaka kazaljka svoj ritam.",
           "watch_title3": "A vrijeme je vaše.",
-          "watch_text": "Klasični i moderni satovi, s ručnom završnom obradom.",
+          "watch_text": "Klasični i moderni satovi.",
           "booking_title": "Rezervirajte privatni termin.",
           "booking_text": "Odaberite zbog čega dolazite, dan i sat. Odvojit ćemo vrijeme samo za vas."
         }
