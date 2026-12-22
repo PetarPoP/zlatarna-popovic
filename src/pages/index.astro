@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadContent } from '../lib/content';
+import Zlatarna from '../zlatarna/Zlatarna.jsx';
+import { NAME } from '../zlatarna/content.js';
+
+const { content, tags, ready } = await loadContent();
+// The setup wizard fills the CMS without clearing the cache, so the page from before it is never kept.
+if (ready) Astro.cache.set({ maxAge: 600, swr: 86400, tags });
+
+const pieces = content.pieces.filter((piece) => piece.featured).slice(0, 10);
+const title = `${NAME}, Livno: vere, zaručničko prstenje i graviranje`;
+const description = 'Vere, zaručničko prstenje, lasersko graviranje i satovi u Livnu, od 1990. godine. Isprobajte gravuru na stranici i rezervirajte termin.';
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const time = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
+const shop = {
+  '@context': 'https://schema.org',
+  '@type': 'JewelryStore',
+  name: NAME,
+  url: Astro.site,
+  image: new URL('/og.jpg', Astro.site),
+  telephone: content.shop.phone,
+  email: content.shop.email || undefined,
+  address: { '@type': 'PostalAddress', streetAddress: content.shop.address.split(',')[0], addressLocality: 'Livno', addressCountry: 'BA' },
+  openingHoursSpecification: content.hours.flatMap((day, i) => (day ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: DAYS[i], opens: time(day[0]), closes: time(day[1]) }] : [])),
+};
+---
+
+<Base title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="preload" href="/zlatarna/vera-start.webp" as="fetch" crossorigin fetchpriority="high" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(shop).replaceAll('<', '\\u003c')} />
+  </Fragment>
+  <Zlatarna client:load content={{ ...content, pieces }} />
+</Base>

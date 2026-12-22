@@ -1,6 +1,0 @@
-# Copy to .dev.vars for `npm run dev` / `npm run preview`.
-# The database is the local D1 binding (create its tables with
-# `npm run db:migrate:local`). Emails are skipped when RESEND_API_KEY is empty.
-ADMIN_TOKEN=test12345
-RESEND_API_KEY=
-TURNSTILE_SECRET_KEY=

@@ -1,0 +1,554 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "defaultLocale": "en",
+  "meta": {
+    "name": "Zlatarna Popović",
+    "description": "Stranica i galerija Zlatarne Popović iz Livna"
+  },
+  "settings": {
+    "title": "Zlatarna Popović",
+    "tagline": "Vere, graviranje i satovi",
+    "timezone": "Europe/Sarajevo"
+  },
+  "collections": [
+    {
+      "slug": "pieces",
+      "label": "Komadi",
+      "labelSingular": "Komad",
+      "description": "Nakit u galeriji i u nizu na naslovnici.",
+      "sortOrder": 1,
+      "titleField": "title",
+      "routable": false,
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "admin": {
+        "listColumns": [
+          "category",
+          "featured",
+          "order"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Naziv",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "note",
+          "label": "Kratak opis",
+          "type": "string"
+        },
+        {
+          "slug": "category",
+          "label": "Vrsta",
+          "type": "select",
+          "validation": {
+            "options": [
+              "Vere",
+              "Prstenje",
+              "Ogrlice",
+              "Narukvice",
+              "Naušnice",
+              "Privjesci",
+              "Satovi",
+              "Ostalo"
+            ]
+          },
+          "defaultValue": "Prstenje"
+        },
+        {
+          "slug": "image",
+          "label": "Slika (kvadratna, prozirna pozadina, oko 1000 × 1000 px)",
+          "type": "image"
+        },
+        {
+          "slug": "design_image",
+          "label": "Slika iz dizajna (vrijedi samo dok gore nema slike)",
+          "type": "string"
+        },
+        {
+          "slug": "featured",
+          "label": "Prikaži i na naslovnici (najviše 10)",
+          "type": "boolean",
+          "defaultValue": false
+        },
+        {
+          "slug": "order",
+          "label": "Redoslijed (manji broj ide prvi)",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "examples",
+      "label": "Primjeri gravure",
+      "labelSingular": "Primjer",
+      "description": "Gumbi sa slikama ispod privjeska. Najbolje rade svijetle fotografije s jasnim licem.",
+      "sortOrder": 2,
+      "titleField": "title",
+      "routable": false,
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "admin": {
+        "listColumns": [
+          "order"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Natpis na gumbu",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "image",
+          "label": "Slika (kvadratna, prozirna pozadina, oko 1000 × 1000 px)",
+          "type": "image"
+        },
+        {
+          "slug": "design_image",
+          "label": "Slika iz dizajna (vrijedi samo dok gore nema slike)",
+          "type": "string"
+        },
+        {
+          "slug": "order",
+          "label": "Redoslijed (manji broj ide prvi)",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "shop",
+      "label": "Kontakt i radno vrijeme",
+      "labelSingular": "Kontakt",
+      "description": "Jedan zapis. Ne dodavati drugi.",
+      "sortOrder": 3,
+      "titleField": "title",
+      "routable": false,
+      "supports": [
+        "revisions"
+      ],
+      "admin": {
+        "quickCreate": false
+      },
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Naziv zapisa",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "address",
+          "label": "Adresa",
+          "type": "string"
+        },
+        {
+          "slug": "phone",
+          "label": "Telefon",
+          "type": "string"
+        },
+        {
+          "slug": "email",
+          "label": "E-mail (prazno = ne prikazuje se)",
+          "type": "string"
+        },
+        {
+          "slug": "mon",
+          "label": "Ponedjeljak (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        },
+        {
+          "slug": "tue",
+          "label": "Utorak (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        },
+        {
+          "slug": "wed",
+          "label": "Srijeda (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        },
+        {
+          "slug": "thu",
+          "label": "Četvrtak (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        },
+        {
+          "slug": "fri",
+          "label": "Petak (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        },
+        {
+          "slug": "sat",
+          "label": "Subota (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        },
+        {
+          "slug": "sun",
+          "label": "Nedjelja (npr. 9-18, prazno = zatvoreno)",
+          "type": "string",
+          "validation": {
+            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "texts",
+      "label": "Tekstovi naslovnice",
+      "labelSingular": "Tekstovi",
+      "description": "Jedan zapis. Ne dodavati drugi. Prazno polje prikazuje izvorni tekst.",
+      "sortOrder": 4,
+      "titleField": "title",
+      "routable": false,
+      "supports": [
+        "revisions"
+      ],
+      "admin": {
+        "quickCreate": false
+      },
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Naziv zapisa",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "story1_title",
+          "label": "Zlato, korak 1: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "story1_text",
+          "label": "Zlato, korak 1: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "story2_title",
+          "label": "Zlato, korak 2: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "story2_text",
+          "label": "Zlato, korak 2: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "story3_title",
+          "label": "Zlato, korak 3: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "story3_text",
+          "label": "Zlato, korak 3: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "story4_title",
+          "label": "Zlato, korak 4: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "story4_text",
+          "label": "Zlato, korak 4: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "story5_title",
+          "label": "Zlato, korak 5: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "story5_text",
+          "label": "Zlato, korak 5: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "engraving_title",
+          "label": "Graviranje: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "engraving_text",
+          "label": "Graviranje: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "engraving_start",
+          "label": "Graviranje: početna poruka na veri (do 26 znakova)",
+          "type": "string",
+          "validation": {
+            "maxLength": 26
+          }
+        },
+        {
+          "slug": "engraving_ideas",
+          "label": "Graviranje: prijedlozi, svaki u svom redu",
+          "type": "text"
+        },
+        {
+          "slug": "photo_title",
+          "label": "Slika na privjesku: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "photo_text",
+          "label": "Slika na privjesku: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "pieces_title",
+          "label": "Niz prstenja: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "stones_title",
+          "label": "Kamenje: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "stone_moissanite",
+          "label": "Kamenje: Moissanite",
+          "type": "text"
+        },
+        {
+          "slug": "stone_lab",
+          "label": "Kamenje: Lab grown dijamant",
+          "type": "text"
+        },
+        {
+          "slug": "stone_cirkon",
+          "label": "Kamenje: Cirkon",
+          "type": "text"
+        },
+        {
+          "slug": "watch_title1",
+          "label": "Sat: naslov 1",
+          "type": "string"
+        },
+        {
+          "slug": "watch_title2",
+          "label": "Sat: naslov 2",
+          "type": "string"
+        },
+        {
+          "slug": "watch_title3",
+          "label": "Sat: naslov 3",
+          "type": "string"
+        },
+        {
+          "slug": "watch_text",
+          "label": "Sat: tekst",
+          "type": "text"
+        },
+        {
+          "slug": "booking_title",
+          "label": "Termin: naslov",
+          "type": "string"
+        },
+        {
+          "slug": "booking_text",
+          "label": "Termin: tekst",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "content": {
+    "pieces": [
+      {
+        "id": "pieces-klasicne-vere",
+        "slug": "klasicne-vere",
+        "status": "published",
+        "data": {
+          "title": "Klasične vere",
+          "note": "Žuto zlato, puni sjaj",
+          "category": "Vere",
+          "design_image": "v_klasicne.webp",
+          "featured": true,
+          "order": 10
+        }
+      },
+      {
+        "id": "pieces-dvobojna-vera",
+        "slug": "dvobojna-vera",
+        "status": "published",
+        "data": {
+          "title": "Dvobojna vera",
+          "note": "Bijelo i žuto zlato",
+          "category": "Vere",
+          "design_image": "v_dvobojna.webp",
+          "featured": true,
+          "order": 20
+        }
+      },
+      {
+        "id": "pieces-vere-s-kamenjem",
+        "slug": "vere-s-kamenjem",
+        "status": "published",
+        "data": {
+          "title": "Vere s kamenjem",
+          "note": "Niz utisnut u zlato",
+          "category": "Vere",
+          "design_image": "v_kamen.webp",
+          "featured": true,
+          "order": 30
+        }
+      },
+      {
+        "id": "pieces-bijelo-zlato",
+        "slug": "bijelo-zlato",
+        "status": "published",
+        "data": {
+          "title": "Bijelo zlato",
+          "note": "Mat za njega, sjaj za nju",
+          "category": "Vere",
+          "design_image": "v_bijele.webp",
+          "featured": true,
+          "order": 40
+        }
+      },
+      {
+        "id": "pieces-prsten-s-nizom",
+        "slug": "prsten-s-nizom",
+        "status": "published",
+        "data": {
+          "title": "Prsten s nizom",
+          "note": "Kamen do kamena",
+          "category": "Prstenje",
+          "design_image": "v_niz.webp",
+          "featured": true,
+          "order": 50
+        }
+      },
+      {
+        "id": "pieces-zarucnicki-halo",
+        "slug": "zarucnicki-halo",
+        "status": "published",
+        "data": {
+          "title": "Zaručnički halo",
+          "note": "Veliki kamen u vijencu malih",
+          "category": "Prstenje",
+          "design_image": "z_halo.webp",
+          "featured": true,
+          "order": 60
+        }
+      }
+    ],
+    "examples": [
+      {
+        "id": "examples-par",
+        "slug": "par",
+        "status": "published",
+        "data": {
+          "title": "Par",
+          "design_image": "par.png",
+          "order": 10
+        }
+      },
+      {
+        "id": "examples-ljubimac",
+        "slug": "ljubimac",
+        "status": "published",
+        "data": {
+          "title": "Ljubimac",
+          "design_image": "ljubimac.png",
+          "order": 20
+        }
+      },
+      {
+        "id": "examples-otisak",
+        "slug": "otisak",
+        "status": "published",
+        "data": {
+          "title": "Otisak prsta",
+          "design_image": "otisak.png",
+          "order": 30
+        }
+      }
+    ],
+    "shop": [
+      {
+        "id": "shop-kontakt",
+        "slug": "kontakt",
+        "status": "published",
+        "data": {
+          "title": "Kontakt i radno vrijeme",
+          "address": "Kneza Mutimira 27, Livno",
+          "phone": "+387 63 330 632",
+          "email": "",
+          "mon": "9-18",
+          "tue": "9-18",
+          "wed": "9-18",
+          "thu": "9-18",
+          "fri": "9-18",
+          "sat": "9-14"
+        }
+      }
+    ],
+    "texts": [
+      {
+        "id": "texts-naslovnica",
+        "slug": "naslovnica",
+        "status": "published",
+        "data": {
+          "title": "Tekstovi naslovnice",
+          "story1_title": "Sve počne od jednog komada zlata.",
+          "story1_text": "Vere, graviranje i nakit u Livnu, od 1990. godine.",
+          "story2_title": "Dok je vruće, sluša ruku.",
+          "story2_text": "Zagrijemo ga i polako izvučemo.",
+          "story3_title": "Zatvorimo ga u krug.",
+          "story3_text": "Bez početka i bez kraja.",
+          "story4_title": "I komad zlata postane vera.",
+          "story4_text": "Jedan komad, bez spoja koji bi se vidio.",
+          "story5_title": "Vaš pečat za cijeli život.",
+          "story5_text": "Uspomena na dan kad ste rekli da, na ruci svaki dan poslije.",
+          "engraving_title": "Riječ koja ostaje.",
+          "engraving_text": "Laserom graviramo vere, narukvice i privjeske. Upišite ime, datum ili poruku i odmah vidite kako izgleda u zlatu.",
+          "engraving_start": "Zauvijek tvoja",
+          "engraving_ideas": "Zauvijek\n14. 2. 2027.\nAna i Marko",
+          "photo_title": "Da voljena osoba uvijek bude blizu vas.",
+          "photo_text": "Na lančić graviramo i fotografiju. Stavite svoju i pogledajte je u zlatu.",
+          "pieces_title": "Najtraženije vere i zaručničko prstenje.",
+          "stones_title": "Koji kamen za veliko pitanje?",
+          "stone_moissanite": "Iskri najjače, s puno boja u svjetlu. Gotovo jednako tvrd kao dijamant.",
+          "stone_lab": "Pravi dijamant, samo je izrastao u laboratoriju umjesto u zemlji.",
+          "stone_cirkon": "Čist, bijeli sjaj za najmanji budžet.",
+          "watch_title1": "Svaki zupčanik ima svoj posao.",
+          "watch_title2": "Svaka kazaljka svoj ritam.",
+          "watch_title3": "A vrijeme je vaše.",
+          "watch_text": "Klasični i moderni satovi, s ručnom završnom obradom.",
+          "booking_title": "Rezervirajte privatni termin.",
+          "booking_text": "Odaberite zbog čega dolazite, dan i sat. Odvojit ćemo vrijeme samo za vas."
+        }
+      }
+    ]
+  }
+}

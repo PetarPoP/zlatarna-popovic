@@ -1,56 +1,68 @@
 # Zlatarna Popović
 
-Website and admin panel for Zlatarna Popović. Built with
-[TanStack Start](https://tanstack.com/start) (React 19, Vite, Tailwind v4),
-Prisma 7 on Cloudflare D1, and (optionally) Resend for email. Hosted on
-Cloudflare Workers.
+Stranica zlatarne: film od komada zlata do vera, isprobavanje gravure, kamenje, sat, galerija i upit za termin.
+Astro, EmDash i React na Cloudflareu (Worker, D1, R2).
 
-## Local development
+Uživo: https://zlatarna-popovic.pop-sites.workers.dev
 
-```bash
+## Lokalno
+
+```sh
 npm install
-cp .dev.vars.example .dev.vars   # optional: RESEND_API_KEY etc.
-npm run db:migrate:local         # create the tables in the local D1
-npm run db:seed:local            # optional: sample gallery items
-npm run dev                      # http://localhost:3000
+npm run dev
 ```
 
-The dev server runs the app inside the Workers runtime (workerd), so local
-behaviour matches production. `npm run preview` builds and serves the
-production bundle the same way.
-
-Other scripts: `npm run typecheck`, `npm run lint`, `npm run cf-typegen`.
-
-## Deploying to Cloudflare Workers
-
-The Worker and its D1 database are configured in `wrangler.jsonc`.
-
-```bash
-npx wrangler login
-npm run deploy            # build, deploy, apply D1 migrations
-npm run db:seed:remote    # optional, once: sample gallery items
-```
-
-The first deploy creates the D1 database `zlatarna-popovic` automatically.
-`npm run deploy` prints the live `*.workers.dev` URL. Add a custom domain
-under the Worker's Settings → Domains & Routes.
-
-Settings:
-
-| Name | Where | Notes |
-|---|---|---|
-| `ADMIN_TOKEN` | `vars` in `wrangler.jsonc` | Currently the test value `test12345`; replace it with a long random secret (`wrangler secret put ADMIN_TOKEN`, and remove it from `vars`) before going live |
-| `RESEND_API_KEY` | secret | Optional. Without it no emails are sent; bookings and inquiries are still saved |
-| `TURNSTILE_SECRET_KEY` | secret | Optional, only if Turnstile is re-enabled |
-| `CONTACT_EMAIL`, `RESEND_FROM_EMAIL` | `vars` in `wrangler.jsonc` | |
-
-## Database changes
-
-Edit `prisma/schema.prisma`, then write the SQL for the change as a new file
-in `migrations/` (`npx wrangler d1 migrations create DB <name>`), and apply it
-with `npm run db:migrate:local` / `npm run db:migrate:remote`.
+Stranica je na `http://localhost:4321`. Lokalni admin bez lozinke:
+`http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin`.
 
 ## Admin
 
-Open `/admin/login` and enter `ADMIN_TOKEN` (`test12345` for now). The session cookie lasts 30 days.
-The old link format `/admin?token=<ADMIN_TOKEN>` still works.
+Adresa je `/admin`.
+
+| Što | Gdje u adminu |
+| --- | --- |
+| Upiti za termin | **Termini** (pod Plugins) |
+| Nakit u galeriji i na naslovnici | **Komadi** |
+| Gumbi s primjerima slika za privjesak | **Primjeri gravure** |
+| Adresa, telefon, e-mail, radno vrijeme | **Kontakt i radno vrijeme** |
+| Naslovi i tekstovi, opisi kamenja | **Tekstovi naslovnice** |
+
+Promjena se vidi na stranici tek nakon **Publish changes**.
+
+Slika komada: kvadratna, prozirna pozadina, oko 1000 × 1000 px, `webp` ili `png`. Dok komad nema svoju
+sliku, vrijedi ona iz dizajna. Na naslovnicu ide najviše deset komada.
+
+Radno vrijeme se piše u punim satima, npr. `9-18`. Prazno polje znači zatvoreno. Iz njega se slažu i
+kalendar, i ponuđeni sati, i poruka „Salon je sada otvoren“.
+
+Termin je upit: stranica ne zna što je zauzeto, nego zlatarna potvrđuje telefonom.
+Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
+
+## U kodu
+
+| Što | Gdje |
+| --- | --- |
+| Izbornik, usluge, boje zlata, izvorni tekstovi | `src/zlatarna/content.js` |
+| Skrol, film i animacije | `src/zlatarna/scene.js`, `src/zlatarna/text-effects.js` |
+| Izgled | `src/zlatarna/zlatarna.css` |
+| Čitanje iz CMS-a | `src/lib/content.ts` |
+| Provjera i spremanje termina | `src/lib/bookings.ts` |
+
+- Koraka zlata mora biti pet, jer su vezani za film.
+- Slike kamenja se zovu `k_zlato_kamen.webp`. Iskre su namještene na kamen u `SPARKLES` u `StonePicker.jsx`.
+- Uz novu sliku privjeska treba promijeniti i položaj gravure: `.pendant canvas` u `zlatarna.css`.
+- Fotografija za gravuru ne odlazi s uređaja. Ako se to promijeni, promijeniti i rečenicu ispod gumba.
+- Animacije se prikazuju svima, i kad je u sustavu uključeno „smanji kretanje“.
+
+## Objava
+
+Svaki push na `master` objavljuje Cloudflare Workers Builds:
+
+| Postavka | Vrijednost |
+| --- | --- |
+| Build command | `npm run build` |
+| Deploy command | `npx cf deploy --prebuilt` |
+
+Prvi admin se otvara na `/_emdash/admin/setup?key=SETUP_KEY`. `SETUP_KEY` je tajna na Workeru, samo od slova
+i brojki. Bez nje je postavljanje zaključano. Prijava (passkey) vrijedi samo za adresu na kojoj je napravljena:
+za novu domenu treba promijeniti `site` u `astro.config.mjs` i prijaviti se ponovno.

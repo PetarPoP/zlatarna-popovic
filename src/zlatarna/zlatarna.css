@@ -1,0 +1,248 @@
+/* --u is one screen height; scene.js keeps it exact, 100vh is the start value. */
+.zlatarna {
+  --u: 100vh;
+  --u: 100svh;
+  --side: clamp(20px, 5vw, 84px);
+  --night: #0e0806;
+  --green: #0a251e;
+  --leaf: #10342a;
+  --mist: #e4e8e0;
+  --paper: #f3f5f0;
+  --ink: #10241d;
+  --ink-soft: #3e5248;
+  --line: #9daea3;
+  --cream: #f6efe4;
+  --gold: #e9b978;
+  position: relative;
+  overflow: clip;
+  background: var(--mist);
+  color: var(--ink);
+  font: 400 18px/1.5 'Hanken Grotesk', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html:has(.zlatarna) { scroll-behavior: smooth; }
+body:has(.zlatarna) { margin: 0; background: #0e0806; }
+
+/* Basics */
+.zlatarna * { box-sizing: border-box; }
+.zlatarna :is(h1, h2, h3, p, dl, dd, fieldset, figure) { margin: 0; padding: 0; border: 0; font-weight: 400; }
+.zlatarna fieldset { min-width: 0; }
+.zlatarna legend { padding: 0; }
+.zlatarna :is(img, svg, canvas) { display: block; }
+.zlatarna :is(button, input) { font: inherit; color: inherit; }
+.zlatarna button { padding: 0; border: 0; background: none; cursor: pointer; }
+.zlatarna button:disabled { opacity: .36; cursor: default; }
+.zlatarna a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+@media (hover: hover) { .zlatarna a:hover { color: #80531a; } }
+@media (hover: hover) { .zlatarna .dark a:hover { color: #f0c98b; } }
+.zlatarna :is(a, button, input):focus-visible, .zlatarna input[type=file]:focus-visible + label { outline: 2px solid #c98f45; outline-offset: 4px; border-radius: 3px; }
+.zlatarna .dark { color: var(--cream); }
+.zlatarna .wide { padding-inline: var(--side); }
+.zlatarna .only-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Text */
+.zlatarna .display { font-family: Forum, 'Times New Roman', serif; line-height: 1; letter-spacing: -.018em; text-wrap: balance; }
+.zlatarna .title { font-size: clamp(44px, 6vw, 102px); }
+.zlatarna .body { max-width: 27em; }
+.zlatarna .title + .body { margin-top: 22px; }
+.zlatarna .word { display: inline-block; white-space: nowrap; }
+.zlatarna .letter { display: inline-block; }
+.zlatarna [data-effect=roll] .word { overflow: hidden; margin: -.16em -.03em -.2em; padding: .16em .03em .2em; }
+.zlatarna .quiet { max-width: 27em; color: #c9d6cc; font-size: 17px; }
+.zlatarna .soft { color: var(--ink-soft); }
+.zlatarna .error { color: #9a2a12; font-weight: 600; }
+.zlatarna .dark .error { color: #ffb59e; }
+.zlatarna .error:empty { display: none; }
+
+/* Buttons and fields */
+.zlatarna .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 2px; background: var(--gold); color: #1a0d04; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .25s; }
+@media (hover: hover) { .zlatarna .button:hover { background: #ffdda8; color: #1a0d04; } }
+.zlatarna .button.green { background: var(--leaf); color: var(--cream); }
+@media (hover: hover) { .zlatarna .button.green:hover { background: #1b5444; color: #fff; } }
+.zlatarna .button.green:disabled { opacity: 1; background: #c6d0c8; color: #46564d; }
+.zlatarna .link { display: inline-flex; align-items: center; min-height: 44px; }
+.zlatarna .field { display: block; width: 100%; min-height: 56px; margin-top: 8px; padding: 8px 0; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; font-size: 24px; }
+.zlatarna .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.zlatarna .chips button { min-height: 46px; padding: 0 18px; border: 1px solid currentColor; border-radius: 2px; transition: background .2s, color .2s; }
+.zlatarna .chips button[aria-pressed=true] { background: var(--cream); color: var(--green); }
+@media (hover: hover) { .zlatarna .chips button:hover { background: var(--cream); color: var(--green); } }
+
+/* Header and footer */
+.zlatarna header { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 16px; }
+.zlatarna header nav { display: flex; align-items: center; gap: 30px; }
+.zlatarna header nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
+.zlatarna header nav .button { padding: 0 20px; font-weight: 600; }
+.zlatarna .name { font-family: Forum, serif; font-size: 26px; line-height: 44px; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.zlatarna footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 40px; padding-block: 44px; background: var(--night); }
+.zlatarna footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.zlatarna footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* 1. From a piece of gold to wedding bands */
+.zlatarna .story { position: relative; background: var(--night); }
+.zlatarna .stage { position: absolute; inset: 0; pointer-events: none; }
+.zlatarna .stage canvas { position: sticky; top: 0; width: 100%; height: var(--u); }
+.zlatarna .story section { position: relative; min-height: calc(var(--u) * (1 + var(--stay))); }
+.zlatarna .pin { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: var(--u); }
+.zlatarna .story .display { max-width: 6.9em; font-size: clamp(46px, 6.9vw, 118px); }
+.zlatarna .story p { max-width: 25em; margin-top: 24px; color: #ebdcc8; font-size: clamp(18px, 1.5vw, 22px); }
+.zlatarna .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
+
+/* 2. Your words on a ring */
+.zlatarna .engraving { position: relative; overflow: hidden; padding-block: calc(var(--u) * .15) calc(var(--u) * .14); background: var(--green); }
+.zlatarna .engraving-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; gap: 24px 7vw; }
+.zlatarna .engraving-head .body { margin-top: 0; }
+.zlatarna .band { width: min(100%, 1500px); height: auto; margin: calc(var(--u) * .03) auto 0; overflow: visible; font-family: Forum, serif; letter-spacing: .012em; }
+.zlatarna .engraving-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 30px; }
+.zlatarna .engraving-form label { flex: 1 1 320px; font-weight: 500; }
+
+/* 3. Your photo on a pendant */
+.zlatarna .photo { position: relative; overflow: hidden; padding-bottom: calc(var(--u) * .16); background: var(--green); }
+.zlatarna .photo-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 40px 4vw; }
+.zlatarna .pendant { position: relative; justify-self: center; width: min(100%, calc(var(--u) * 1.18)); margin-top: calc(var(--u) * -.04); }
+.zlatarna .pendant img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); filter: drop-shadow(0 40px 36px rgba(0, 10, 7, .55)); }
+/* The flat face of the pendant in privjesak.webp. A new picture needs new numbers. */
+.zlatarna .pendant canvas { position: absolute; left: 21.7%; top: 37.2%; width: 56.6%; aspect-ratio: 1; border-radius: 50%; touch-action: pan-y; }
+.zlatarna .photo-tools { position: relative; display: grid; justify-items: start; gap: 18px; margin-top: 32px; }
+.zlatarna .photo-zoom { display: grid; gap: 8px; width: min(100%, 320px); }
+.zlatarna .photo-zoom input { width: 100%; height: 44px; accent-color: var(--gold); }
+
+/* 4. Rings that slide sideways */
+.zlatarna .pieces { position: relative; height: calc(var(--u) * 3.1); }
+.zlatarna .pieces-pin { position: sticky; top: 0; display: flex; align-items: center; height: var(--u); overflow: hidden; }
+.zlatarna .big-word { position: absolute; left: 4vw; bottom: -.16em; color: #d3dacf; font-size: clamp(200px, 35vw, 640px); letter-spacing: -.03em; white-space: nowrap; pointer-events: none; }
+.zlatarna .rail { position: relative; display: flex; align-items: center; gap: clamp(30px, 5vw, 96px); width: max-content; padding: 0 9vw 0 var(--side); }
+.zlatarna .rail-head { width: min(84vw, 520px); }
+.zlatarna .rail-head .display { font-size: clamp(46px, 5.4vw, 92px); }
+.zlatarna .rail-head .link { margin-top: 14px; }
+.zlatarna .rail figure { width: calc(var(--size) * min(var(--u) * .6, 42vw)); transform: translateY(calc(var(--shift) * var(--u))); }
+.zlatarna .rail img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 34px 26px rgba(28, 44, 34, .2)); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) { .zlatarna .rail figure:hover img { transform: translateY(-10px) scale(1.05) rotate(var(--tilt)); } }
+.zlatarna .rail b { display: block; font: 400 clamp(28px, 2.5vw, 42px)/1.05 Forum, serif; letter-spacing: -.015em; }
+.zlatarna figcaption span { display: block; margin-top: 5px; color: var(--ink-soft); }
+
+/* 5. Stones */
+.zlatarna .stones { position: relative; padding-block: calc(var(--u) * .14); background: var(--mist); }
+.zlatarna .stones-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 40px 6vw; }
+.zlatarna .stone-picture { position: relative; justify-self: center; width: 100%; max-width: calc(var(--u) * .92); aspect-ratio: 1; }
+.zlatarna .stone-picture img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(1.26); filter: drop-shadow(0 40px 30px rgba(28, 44, 34, .22)); transition: opacity .55s; }
+.zlatarna .stone-picture img[data-shown=true] { opacity: 1; }
+.zlatarna .sparkles { position: absolute; inset: 0; pointer-events: none; }
+.zlatarna .sparkles i { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2); background: var(--color); clip-path: polygon(50% 0, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0 50%, 46% 46%); opacity: 0; animation: zlatarna-sparkle ease-in-out infinite; }
+.zlatarna [data-stone=lab] i { background: #fff; scale: .78; }
+.zlatarna [data-stone=cirkon] i { background: #fff; scale: .52; }
+.zlatarna [data-stone=cirkon] i:nth-child(even) { display: none; }
+@keyframes zlatarna-sparkle {
+  0%, 62%, 100% { opacity: 0; transform: scale(.2) rotate(0); }
+  74% { opacity: 1; transform: scale(1) rotate(24deg); }
+  86% { opacity: 0; transform: scale(.3) rotate(50deg); }
+}
+.zlatarna .stone-choice { display: grid; justify-items: start; gap: 26px; margin-top: 38px; }
+.zlatarna .stone-choice legend { margin-bottom: 12px; font-weight: 600; }
+.zlatarna .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.zlatarna .pills button { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; border: 1px solid var(--line); border-radius: 99px; transition: background .2s, border-color .2s; }
+.zlatarna .pills button:has(i) { padding-left: 12px; }
+@media (hover: hover) { .zlatarna .pills button:hover { border-color: var(--leaf); } }
+.zlatarna .pills button[aria-pressed=true] { border-color: var(--leaf); background: var(--leaf); color: var(--cream); }
+.zlatarna .pills i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(16, 36, 29, .18); }
+.zlatarna .stone-name { font: 400 32px/1.15 Forum, serif; letter-spacing: -.01em; }
+.zlatarna .stone-text { min-height: 3em; margin-top: 8px; }
+
+/* 6. Watch that puts itself together */
+.zlatarna .watch { position: relative; height: calc(var(--u) * 4); background: var(--green); }
+.zlatarna .watch-pin { position: sticky; top: 0; height: var(--u); overflow: hidden; }
+.zlatarna .watch-picture { position: absolute; inset: 0 0 0 auto; width: 62%; }
+.zlatarna .watch-picture canvas { width: 100%; height: 100%; }
+.zlatarna .watch-title { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: min(44%, 680px); }
+.zlatarna .watch-title .title { font-size: clamp(44px, 5.6vw, 96px); }
+.zlatarna .open-now { max-width: 27em; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(246, 239, 228, .3); font-weight: 600; }
+
+/* 7. Booking */
+.zlatarna .booking { position: relative; padding-block: calc(var(--u) * .13); background: var(--paper); }
+.zlatarna .booking-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: start; gap: 56px 7vw; }
+.zlatarna dl { display: grid; gap: 22px; margin-top: 40px; }
+.zlatarna dt { color: var(--ink-soft); }
+.zlatarna dd { font-size: 22px; line-height: 1.35; }
+.zlatarna form { display: grid; gap: 34px; }
+.zlatarna form legend { margin-bottom: 14px; font: 400 30px/1.1 Forum, serif; letter-spacing: -.01em; }
+.zlatarna .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.zlatarna .choices button { min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 2px; background: #fff; transition: background .2s, border-color .2s; }
+.zlatarna .when { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px 40px; }
+.zlatarna .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.zlatarna .month p { font-weight: 600; }
+.zlatarna .month button { display: grid; place-items: center; width: 44px; height: 44px; }
+.zlatarna :is(.weekdays, .days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.zlatarna .weekdays { margin-bottom: 4px; color: var(--ink-soft); font-size: 15px; }
+.zlatarna .days button { min-height: 46px; border: 1px solid transparent; border-radius: 2px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .zlatarna :is(.choices, .days) button:not(:disabled):hover { border-color: var(--leaf); } }
+.zlatarna :is(.choices, .days) button[aria-pressed=true] { border-color: var(--leaf); background: var(--leaf); color: var(--cream); }
+.zlatarna .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 30px; }
+.zlatarna .fields label { font-weight: 500; }
+.zlatarna .fields .full { grid-column: 1 / -1; }
+.zlatarna .fields .field { min-height: 50px; font-size: 19px; }
+.zlatarna .send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; padding-top: 24px; border-top: 1px solid #b9c5bc; }
+.zlatarna .send p { max-width: 24em; }
+.zlatarna .thanks { font: 400 clamp(28px, 2.6vw, 40px)/1.2 Forum, serif; letter-spacing: -.01em; }
+
+@media (max-width: 719px) {
+  .zlatarna header { padding-block: 10px; }
+  .zlatarna header nav a:not(.button) { display: none; }
+  .zlatarna .name { font-size: 23px; }
+
+  .zlatarna .pin { justify-content: flex-end; padding-bottom: calc(var(--u) * .075); }
+  .zlatarna .story .display { font-size: clamp(44px, 13vw, 60px); }
+  .zlatarna .story p { margin-top: 16px; }
+  .zlatarna .actions { margin-top: 24px; }
+
+  .zlatarna :is(.engraving-head, .photo-grid, .stones-grid, .booking-grid, .when, .fields) { grid-template-columns: minmax(0, 1fr); }
+  .zlatarna .engraving { padding-bottom: 80px; }
+  .zlatarna .band { width: 138vw; margin-left: -24vw; }
+  .zlatarna .pendant { width: 112%; margin-top: 0; }
+
+  .zlatarna .pieces { height: auto; padding: 84px 0 70px; overflow: hidden; }
+  .zlatarna .pieces-pin { position: relative; display: block; height: auto; overflow: visible; }
+  .zlatarna .big-word { display: none; }
+  .zlatarna .rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 10px; width: 100%; padding: 0 20px; }
+  .zlatarna .rail-head { grid-column: 1 / -1; width: auto; }
+  .zlatarna .rail figure { width: 100%; transform: none; }
+  .zlatarna .rail b { font-size: 25px; }
+  .zlatarna .rail figcaption span { font-size: 16px; }
+
+  .zlatarna .watch-picture { inset: 0 0 auto; width: 100%; height: 58%; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); }
+  .zlatarna .watch-title { top: 56%; justify-content: flex-start; width: 100%; }
+  .zlatarna .watch-title .title { font-size: clamp(34px, 10vw, 46px); }
+  .zlatarna .watch-title .body { margin-top: 14px; }
+  .zlatarna .open-now { margin-top: 16px; padding-top: 14px; }
+  .zlatarna .services button { flex: 1 1 100%; text-align: left; }
+}
+
+
+/* Answers to a press, and the waiting button */
+.zlatarna :is(button, a, label.button) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.zlatarna :is(button, .button) { user-select: none; -webkit-user-select: none; }
+.zlatarna .button { transition: background .25s, scale .22s cubic-bezier(.2, .8, .2, 1); }
+.zlatarna .button:active { scale: .97; transition: background .1s, scale .1s; }
+.zlatarna :is(.chips, .pills, .choices) button { transition: background .2s, color .2s, border-color .2s, scale .22s cubic-bezier(.2, .8, .2, 1); }
+.zlatarna :is(.chips, .pills, .choices, .days, .month) button:active:not(:disabled) { scale: .96; transition-duration: .1s; }
+.zlatarna .button[aria-busy=true] { position: relative; cursor: progress; }
+.zlatarna .button[aria-busy=true] span { opacity: 0; }
+.zlatarna .button[aria-busy=true]::after { content: ''; position: absolute; width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: zlatarna-turn .9s linear infinite; }
+@keyframes zlatarna-turn { to { rotate: 1turn; } }
+.zlatarna .field[aria-invalid=true] { border-bottom-color: #9a2a12; }
+.zlatarna form .error { margin-top: 8px; font-size: 16px; line-height: 1.35; }
+
+/* Text and space that must not jump */
+.zlatarna :is(.body, .soft, .quiet, .story p, .thanks) { text-wrap: pretty; }
+.zlatarna .small { margin-top: 6px; font-size: 15px; }
+.zlatarna dd { font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
+.zlatarna .calendar { min-height: 356px; }
+
+/* Gallery page */
+.zlatarna .gallery-head { padding-block: 150px 64px; background: var(--green); }
+.zlatarna .gallery-head .body { margin-top: 22px; }
+.zlatarna .gallery-head .chips { margin-top: 36px; }
+.zlatarna .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 64px clamp(20px, 4vw, 64px); padding-block: 72px 110px; }
+.zlatarna .gallery figure[hidden] { display: none; }
+.zlatarna .gallery img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 34px 26px rgba(28, 44, 34, .2)); }
+.zlatarna .gallery b { display: block; font: 400 32px/1.05 Forum, serif; letter-spacing: -.015em; }
+.zlatarna .gallery .link { margin-top: 4px; }
+.zlatarna .missing { display: grid; align-content: center; justify-items: start; gap: 28px; min-height: 100svh; background: var(--green); }

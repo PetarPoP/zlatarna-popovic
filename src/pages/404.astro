@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { NAME } from '../zlatarna/content.js';
+import '../zlatarna/zlatarna.css';
+---
+
+<Base title={`Stranica ne postoji | ${NAME}`} description="Ova adresa ne postoji." noindex>
+  <main class="zlatarna">
+    <div class="missing wide dark">
+      <h1 class="display title">Ove stranice nema.</h1>
+      <p class="body">Možda je premještena ili je adresa krivo upisana.</p>
+      <a class="button" href="/">Vratite se na početnu</a>
+    </div>
+  </main>
+</Base>

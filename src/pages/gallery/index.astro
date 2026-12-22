@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadContent } from '../../lib/content';
+import { NAME, menu } from '../../zlatarna/content.js';
+import '../../zlatarna/zlatarna.css';
+
+const { content, tags, ready } = await loadContent();
+if (ready) Astro.cache.set({ maxAge: 600, swr: 86400, tags });
+
+const categories = [...new Set(content.pieces.map((piece) => piece.category))];
+const bookingLink = (name: string) => `/?komad=${encodeURIComponent(name)}#termin`;
+---
+
+<Base title={`Galerija nakita | ${NAME}, Livno`} description="Vere, prstenje i nakit iz Zlatarne Popović u Livnu. Odaberite komad i rezervirajte termin da ga vidite uživo.">
+  <div class="zlatarna">
+    <header class="wide dark">
+      <a class="name" href="/">{NAME}</a>
+      <nav aria-label="Glavna">
+        {menu.map((item) => <a href={`/${item.href}`}>{item.label}</a>)}
+        <a class="button" href="/#termin">Rezerviraj termin</a>
+      </nav>
+    </header>
+    <main>
+      <div class="gallery-head wide dark">
+        <h1 class="display title">Galerija</h1>
+        <p class="body">Dio onoga što imamo u salonu. Komad koji vam se svidi možete doći isprobati.</p>
+        {
+          categories.length > 1 && (
+            <div class="chips" role="group" aria-label="Vrsta nakita">
+              <button type="button" aria-pressed="true" data-category="">Sve</button>
+              {categories.map((category) => (
+                <button type="button" aria-pressed="false" data-category={category}>{category}</button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      <div class="gallery wide">
+        {
+          content.pieces.map((piece, i) => (
+            <figure data-category={piece.category}>
+              <img src={piece.src} alt={piece.name} width="1000" height="1000" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+              <figcaption>
+                <b>{piece.name}</b>
+                <span>{piece.note}</span>
+                <a class="link" href={bookingLink(piece.name)} aria-label={`Dogovorite termin: ${piece.name}`}>Dogovorite termin</a>
+              </figcaption>
+            </figure>
+          ))
+        }
+        {content.pieces.length === 0 && <p>Galeriju upravo slažemo. Do tada nas posjetite u salonu.</p>}
+      </div>
+    </main>
+    <footer class="wide dark">
+      <a class="name" href="/">{NAME}</a>
+      <p>© {new Date().getFullYear()} {NAME}, Livno</p>
+      <nav aria-label="Podnožje">{menu.map((item) => <a href={`/${item.href}`}>{item.label}</a>)}</nav>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-category]');
+  const pieces = document.querySelectorAll<HTMLElement>('figure[data-category]');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const { category } = button.dataset;
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      for (const piece of pieces) piece.hidden = Boolean(category) && piece.dataset.category !== category;
+    });
+  }
+</script>
