@@ -15,7 +15,7 @@ function plainPath(path: string) {
   } catch {
     // A broken escape: compare what was decoded so far.
   }
-  return plain.replace(/[\\/]+/g, '/').toLowerCase();
+  return new URL(plain.replace(/[\\/]+/g, '/'), 'http://site').pathname.toLowerCase();
 }
 
 const refuse = () =>

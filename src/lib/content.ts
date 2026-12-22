@@ -74,34 +74,30 @@ const toShop = (d: Data) => ({
   email: text(d.email),
 });
 
+const orElse = <T>(items: T[], original: T[]) => (items.length ? items : original);
+
 /**
  * All published content and the cache tags EmDash clears when it changes.
- * `ready` is false until the CMS is set up; the page then shows the design's own content.
+ * A collection with nothing published shows the design's own content.
+ * `ready` is false until anything is published, which is how the site runs before the setup wizard.
  */
 export async function loadContent(): Promise<{ content: Content; tags: string[]; ready: boolean }> {
   const found = await Promise.all(['shop', 'texts', 'pieces', 'examples'].map(all)).catch((reason: unknown) => {
-    // Before the setup wizard has run there are no collections to read.
     console.warn('CMS content is not available:', reason);
-    return null;
+    return [];
   });
-  const [shops, pages, pieces, pictures] = found?.map((c) => c.rows) ?? [];
-  if (!found || !shops[0]) {
-    const { photoEngraving, ...texts } = toTexts({});
-    const content = { ...defaults, ...texts, photoEngraving: { ...defaults.photoEngraving, ...photoEngraving } };
-    return { content: content as Content, tags: [], ready: false };
-  }
-  const shop = shops[0].data;
+  const [shops = [], pages = [], pieces = [], pictures = []] = found.map((c) => c.rows);
+  const shop = shops[0]?.data;
   const { photoEngraving, ...texts } = toTexts(pages[0]?.data ?? {});
-  const examples = inOrder(pictures).map(toExample).filter((e) => e.src);
   return {
     tags: [...new Set(found.flatMap((c) => c.tags))],
-    ready: true,
+    ready: found.some((c) => c.rows.length > 0),
     content: {
       ...texts,
-      shop: toShop(shop),
-      hours: DAYS.map((day) => toHours(shop[day])),
-      pieces: inOrder(pieces).map(toPiece).filter((p) => p.src),
-      photoEngraving: { ...photoEngraving, examples: examples.length ? examples : defaults.photoEngraving.examples },
+      shop: shop ? toShop(shop) : defaults.shop,
+      hours: shop ? DAYS.map((day) => toHours(shop[day])) : (defaults.hours as Hours),
+      pieces: orElse(inOrder(pieces).map(toPiece).filter((p) => p.src), defaults.pieces),
+      photoEngraving: { ...photoEngraving, examples: orElse(inOrder(pictures).map(toExample).filter((e) => e.src), defaults.photoEngraving.examples) },
     },
   };
 }

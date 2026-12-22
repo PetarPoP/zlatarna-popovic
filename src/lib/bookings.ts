@@ -72,12 +72,14 @@ export async function isTooMany(db: D1Database, ip: string) {
   const secret = (env as { SETUP_KEY?: string }).SETUP_KEY ?? '';
   const text = `${secret}|${new Date().toISOString().slice(0, 10)}|${ip}`;
   const visitor = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const [, , count] = await db.batch<{ n: number }>([
+  const tries = await db.prepare(`SELECT count(*) AS n FROM booking_attempts WHERE visitor = ? AND created_at > datetime('now', '-1 hour')`).bind(visitor).first<number>('n');
+  // A refused try is not written down: it would prolong the wait and use up the database's daily writes.
+  if ((tries ?? 0) >= PER_HOUR) return true;
+  await db.batch([
     db.prepare(`DELETE FROM booking_attempts WHERE created_at < datetime('now', '-1 day')`),
     db.prepare('INSERT INTO booking_attempts (visitor) VALUES (?)').bind(visitor),
-    db.prepare(`SELECT count(*) AS n FROM booking_attempts WHERE visitor = ? AND created_at > datetime('now', '-1 hour')`).bind(visitor),
   ]);
-  return count.results[0].n > PER_HOUR;
+  return false;
 }
 
 export const saveBooking = (db: D1Database, b: Booking) =>

@@ -64,5 +64,5 @@ Svaki push na `master` objavljuje Cloudflare Workers Builds:
 | Deploy command | `npx cf deploy --prebuilt` |
 
 Prvi admin se otvara na `/_emdash/admin/setup?key=SETUP_KEY`. `SETUP_KEY` je tajna na Workeru, samo od slova
-i brojki. Bez nje je postavljanje zaključano. Prijava (passkey) vrijedi samo za adresu na kojoj je napravljena:
+i brojki. Bez nje je postavljanje zaključano. Ne brisati je ni poslije: štiti i zapis protiv spama u obrascu. Prijava (passkey) vrijedi samo za adresu na kojoj je napravljena:
 za novu domenu treba promijeniti `site` u `astro.config.mjs` i prijaviti se ponovno.
