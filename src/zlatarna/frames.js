@@ -11,11 +11,14 @@ export class Frames {
     this.started = false;
   }
 
-  // poster = first picture on its own, visible while the rest is loading
-  async load(url, poster) {
+  // The first picture on its own, visible while the rest is loading
+  loadPoster(url) {
+    this.#unpack(0, fetch(url).then((r) => r.blob()));
+  }
+
+  async load(url) {
     if (this.started) return;
     this.started = true;
-    if (poster) this.#unpack(0, fetch(poster).then((r) => r.blob()));
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`${response.status} ${url}`);

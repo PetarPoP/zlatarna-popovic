@@ -3,7 +3,7 @@ import { findItems } from './arrivals.js';
 import { asset } from './content.js';
 import { Frames } from './frames.js';
 import { clamp, spring } from './math.js';
-import { RING_FRAMES, WATCH_FRAMES, createGold, createWatch } from './pictures.js';
+import { RING_FRAMES, WATCH_FRAMES, createGold, createGoldSource, createWatch, createWatchSource } from './pictures.js';
 
 // The scroll only picks a scene. Everything in the scene then plays to its end by the clock,
 // so the page can't be stopped with half a sentence or half a ring on the screen.
@@ -13,9 +13,10 @@ const GLIDE = 0.09; // smooth scroll: lower = longer slide
 const SHARPEST = 1.5; // canvas pixels per screen pixel: higher is sharper and slower
 const SETTLE_AFTER = 0.16; // seconds without scrolling before the page slides to a whole screen
 
-// Part of the film that each scene may rest on. Only whole things: no open ring, no half a watch.
-const RING_SCENES = [[0, 0.012], [0.155, 0.2], [0.465, 0.5], [0.64, 0.69], [0.94, 1]];
-const WATCH_SCENES = [[0, 0.18], [0.7, 0.76], [0.95, 1]];
+// scenes: where in the film (0 to 1) each scene ends and rests. Only whole things: no open ring, no half a watch.
+// pace: higher = the film plays slower
+const RINGS = { scenes: [0, 0.2, 0.5, 0.69, 1], pace: 0.6 };
+const WATCH = { scenes: [0.18, 0.76, 1], pace: 0.8 };
 
 const placeInRow = (el) => ({ left: el.offsetLeft, right: el.offsetLeft + el.offsetWidth });
 
@@ -58,11 +59,14 @@ export function mountScene(root) {
   let visible = true;
   let scroll = null;
 
-  const createFilm = (section, scenes, frames, draw) => ({
+  // isAlive(value): does something move even when the film stands still?
+  const createFilm = (section, { scenes, pace }, source, draw, isAlive) => ({
     section,
     scenes,
-    frames,
+    pace,
+    source,
     draw,
+    isAlive,
     at: spring(),
     steps: [...section.querySelectorAll('[data-step]')].map((el) => ({ el, items: findItems(el) })),
     top: 0,
@@ -73,10 +77,12 @@ export function mountScene(root) {
       dirty = true;
     });
   const ringFrames = createFrames(RING_FRAMES);
-  const watchFrames = createFrames(WATCH_FRAMES);
-  const story = createFilm($('[data-story]'), RING_SCENES, ringFrames, createGold(goldCanvas, ringFrames));
-  const watch = createFilm($('[data-watch]'), WATCH_SCENES, watchFrames, createWatch(watchCanvas, watchFrames));
-  ringFrames.load(asset('vera.json'), asset('vera-start.webp'));
+  ringFrames.loadPoster(asset('vera-start.webp'));
+  const gold = createGoldSource(ringFrames);
+  gold.load();
+  const clockwork = createWatchSource(createFrames(WATCH_FRAMES));
+  const story = createFilm($('[data-story]'), RINGS, gold, createGold(goldCanvas, gold), (value) => value < 0.5); // hot gold flickers
+  const watch = createFilm($('[data-watch]'), WATCH, clockwork, createWatch(watchCanvas, clockwork), () => clockwork.live !== null); // gears turn
 
   // Everything outside the two films arrives once, when it comes into view
   const loose = findItems(root)
@@ -138,21 +144,17 @@ export function mountScene(root) {
 
   /** Moves a film and its sentences toward the scene that the scroll has picked. */
   const playFilm = (film, time, dt) => {
-    const at = through(film) * film.scenes.length;
-    const now = Math.min(film.scenes.length - 1, Math.floor(at));
-    const [from, to] = film.scenes[now];
-    const target = from + (to - from) * Math.min(1, at - now);
+    const now = Math.min(film.scenes.length - 1, Math.floor(through(film) * film.scenes.length));
+    const target = film.scenes[now];
     const inView = isNear(film, 0.6);
     const before = film.at.value;
-    if (inView) film.at.step(target, dt, 0.5);
-    else film.at.jump(target);
+    if (inView) film.at.step(target, dt, film.pace);
+    else film.at.jump(scroll < film.top ? 0 : target); // from above, the first scene plays on arrival
     playSteps(film, now, inView, dt);
 
-    if (!isNear(film)) return film.frames.clear();
+    if (!isNear(film)) return film.source.clear();
     const { value, direction } = film.at;
-    // Hot gold flickers even when the page stands still
-    const isHot = film === story && value < 0.5;
-    if (value !== before || dirty || isHot) film.draw({ film: value, direction, width, unit, dpr, phone, time, dt });
+    if (value !== before || dirty || film.isAlive(value)) film.draw({ film: value, direction, width, unit, dpr, phone, time, dt });
   };
 
   const playLoose = (dt) => {
@@ -217,7 +219,7 @@ export function mountScene(root) {
     const moved = scroll === null || Math.abs(next - scroll) > 0.05;
     scroll = next;
     settle(moved, dt);
-    if (isNear(watch, 4)) watchFrames.load(asset('sat.json'));
+    if (isNear(watch, 4)) clockwork.load();
     playFilm(story, now / 1000, dt);
     playFilm(watch, now / 1000, dt);
     playLoose(dt);
@@ -252,7 +254,7 @@ export function mountScene(root) {
     window.removeEventListener('resize', measure);
     resize.disconnect();
     seen.disconnect();
-    ringFrames.clear();
-    watchFrames.clear();
+    gold.dispose();
+    clockwork.dispose();
   };
 }

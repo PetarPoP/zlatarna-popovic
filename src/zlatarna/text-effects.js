@@ -6,8 +6,6 @@ import { clamp, smooth } from './math.js';
 //   i, drift, lift, delay   order and random numbers of the letter
 // It returns true when the letter is at rest, and its style is then cleared.
 
-const rounded = (x, steps = 5) => Math.round(x * steps) / steps;
-
 export const effects = {
   // Arrives glowing, cools down, leaves like sparks
   forge(style, { come, go, at, drift, lift, delay }) {
@@ -34,13 +32,13 @@ export const effects = {
     return false;
   },
 
-  // Falls into place in small steps, like a gear
-  click(style, { come, go, at }) {
-    const here = rounded(clamp(come * 1.8 - 0.8 * at));
-    const gone = rounded(clamp(go * 1.8 - 0.8 * at));
+  // Swings up into place like a hand of a watch, one letter gently after another
+  swing(style, { come, go, at }) {
+    const here = 1 - (1 - clamp(come * 1.6 - 0.6 * at)) ** 3;
+    const gone = smooth(0, 1, go * 1.4 - 0.4 * at);
     if (here >= 1 && gone <= 0) return true;
-    style.opacity = here > 0 && gone < 1 ? 1 : 0;
-    style.transform = `perspective(5em) rotateX(${(1 - here) * -88 + gone * 88}deg)`;
+    style.opacity = here * (1 - gone);
+    style.transform = `translateY(${(1 - here) * 0.55 - gone * 0.35}em) rotate(${(1 - here) * 14}deg)`;
     return false;
   },
 

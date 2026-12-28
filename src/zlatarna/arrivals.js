@@ -4,8 +4,8 @@ import { effects } from './text-effects.js';
 // Sentences and blocks that arrive and leave by the clock. Once started, each one plays to its end.
 
 // Seconds
-const ARRIVE = { forge: 1.2, laser: 1.1, click: 0.9, roll: 0.9, words: 0.8, block: 0.7 };
-const LEAVE = 0.4;
+const ARRIVE = { forge: 1.2, laser: 1.1, swing: 0.75, roll: 0.9, words: 0.8, block: 0.7 };
+const LEAVE = { forge: 0.4, laser: 0.4, swing: 0.22, roll: 0.4, words: 0.4, block: 0.4 };
 const WAIT = { words: 0.3, block: 0.45 };
 
 // apply(come, go) gets two numbers from 0 to 1: how far it has arrived and left.
@@ -17,7 +17,7 @@ function createItem(el, kind, apply) {
   const isHidden = () => come <= 0 || go >= 1;
 
   const enter = (dt) => {
-    if (go > 0) go = clamp(go - dt / LEAVE);
+    if (go > 0) go = clamp(go - dt / LEAVE[kind]);
     else if (wait > 0) wait -= dt;
     else come = clamp(come + dt / ARRIVE[kind]);
   };
@@ -27,9 +27,9 @@ function createItem(el, kind, apply) {
       wait = WAIT[kind] ?? 0;
     } else if (place > 0 || go > 0) {
       come = clamp(come + dt / ARRIVE[kind]);
-      go = clamp(go + dt / LEAVE);
+      go = clamp(go + dt / LEAVE[kind]);
     } else {
-      come = clamp(come - dt / LEAVE);
+      come = clamp(come - dt / LEAVE[kind]);
     }
   };
 

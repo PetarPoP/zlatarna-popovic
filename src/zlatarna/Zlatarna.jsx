@@ -84,7 +84,7 @@ function Watch() {
         <div className="watch-picture" role="img" aria-label="Zlatni sat sa zelenim brojčanikom sastavlja se dio po dio"><canvas /></div>
         {watch.titles.map((title, i) => (
           <div key={i} className="wide watch-title" data-step>
-            <AnimatedText as={i === 0 ? 'h2' : 'h3'} className="display title" effect="click">{title}</AnimatedText>
+            <AnimatedText as={i === 0 ? 'h2' : 'h3'} className="display title" effect="swing">{title}</AnimatedText>
             {i === watch.titles.length - 1 && (
               <>
                 <AnimatedText as="p" className="body" effect="words">{watch.text}</AnimatedText>

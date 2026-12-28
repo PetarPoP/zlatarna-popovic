@@ -5,6 +5,24 @@ export const smooth = (from, to, x) => {
   return t * t * (3 - 2 * t);
 };
 
+/** A smooth curve through rows of [time, ...fields] (cubic, with the slope of the neighbours at each row). */
+export function pose({ fields, rows }, time) {
+  const at = clamp(time, rows[0][0], rows.at(-1)[0]);
+  const last = Math.max(0, rows.findIndex((row) => row[0] >= at) - 1);
+  const [a, b] = [rows[last], rows[last + 1]];
+  const before = rows[last - 1] ?? a;
+  const after = rows[last + 2] ?? b;
+  const span = b[0] - a[0];
+  const t = (at - a[0]) / span;
+  const value = (k) => {
+    const from = before === a ? 0 : ((b[k] - before[k]) / (b[0] - before[0])) * span;
+    const to = after === b ? 0 : ((after[k] - a[k]) / (after[0] - a[0])) * span;
+    const rest = b[k] - a[k];
+    return a[k] + t * (from + t * (3 * rest - 2 * from - to + t * (from + to - 2 * rest)));
+  };
+  return Object.fromEntries(fields.map((name, k) => [name, value(k + 1)]));
+}
+
 // A number that follows its target without a jerk, even when the target jumps (a critically damped spring).
 // time = about how many seconds it is behind
 export function spring() {
