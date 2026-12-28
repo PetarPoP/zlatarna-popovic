@@ -38,14 +38,12 @@ function findStops(rail, width) {
 // Starts the page inside `root` and returns a function that stops it.
 export function mountScene(root) {
   const $ = (selector) => root.querySelector(selector);
-  const $$ = (selector) => [...root.querySelectorAll(selector)];
   const goldCanvas = $('[data-story] canvas');
   const watchCanvas = $('[data-watch] canvas');
   const piecesSection = $('[data-pieces]');
   const engraving = $('[data-text-engraving]');
   const rail = $('[data-rail]');
   const bigWord = $('[data-big-word]');
-  const parallax = $$('[data-parallax]').map((el) => ({ el, top: 0 }));
 
   let phone = false;
   let width = 0;
@@ -98,7 +96,7 @@ export function mountScene(root) {
     root.style.setProperty('--u', `${unit}px`);
     stops = phone ? [0] : findStops(rail, w);
     root.style.setProperty('--stops', stops.length);
-    [rail, bigWord, ...parallax.map(({ el }) => el)].forEach((el) => el.style.removeProperty('transform'));
+    [rail, bigWord].forEach((el) => el.style.removeProperty('transform'));
 
     const top = root.getBoundingClientRect().top;
     const place = (el) => {
@@ -109,14 +107,11 @@ export function mountScene(root) {
     [story, watch].forEach((film) => Object.assign(film, place(film.section)));
     pieces = place(piecesSection);
     loose.forEach((entry) => Object.assign(entry, { top: place(entry.item.el).top }));
-    parallax.forEach((entry) => Object.assign(entry, { top: place(entry.el).top }));
 
     const near = unit * 0.3;
-    const pinned = phone ? [watch] : [pieces, watch];
-    halfway = [
-      [story.top + story.height - unit, place(engraving).top],
-      ...pinned.flatMap((s) => [[s.top - near, s.top], [s.top + s.height - unit, s.top + s.height - unit + near]]),
-    ];
+    const lastScreen = ({ top: start, height: length }) => start + length - unit;
+    const beforeWatch = phone ? [[watch.top - near, watch.top]] : [[pieces.top - near, pieces.top], [lastScreen(pieces), watch.top]];
+    halfway = [[lastScreen(story), place(engraving).top], ...beforeWatch, [lastScreen(watch), lastScreen(watch) + near]];
 
     dpr = Math.max(1, Math.min(SHARPEST, window.devicePixelRatio || 1));
     [goldCanvas, watchCanvas].forEach((canvas) => {
@@ -224,11 +219,6 @@ export function mountScene(root) {
     playFilm(watch, now / 1000, dt);
     playLoose(dt);
     moveRail(dt);
-    if (moved || dirty) {
-      parallax.forEach(({ el, top }) => {
-        el.style.transform = `translate3d(0, ${(top - scroll - unit * 0.5) * Number(el.dataset.parallax)}px, 0)`;
-      });
-    }
     dirty = false;
   };
 

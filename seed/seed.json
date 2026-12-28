@@ -324,26 +324,6 @@
           "type": "string"
         },
         {
-          "slug": "stones_title",
-          "label": "Kamenje: naslov",
-          "type": "string"
-        },
-        {
-          "slug": "stone_moissanite",
-          "label": "Kamenje: Moissanite",
-          "type": "text"
-        },
-        {
-          "slug": "stone_lab",
-          "label": "Kamenje: Lab grown dijamant",
-          "type": "text"
-        },
-        {
-          "slug": "stone_cirkon",
-          "label": "Kamenje: Cirkon",
-          "type": "text"
-        },
-        {
           "slug": "watch_title1",
           "label": "Sat: naslov 1",
           "type": "string"
@@ -521,10 +501,6 @@
           "photo_title": "Da voljena osoba uvijek bude blizu vas.",
           "photo_text": "Na lančić graviramo i fotografiju. Donesite svoju, a mi je prenesemo u zlato.",
           "pieces_title": "Najtraženije vere i zaručničko prstenje.",
-          "stones_title": "Koji kamen za veliko pitanje?",
-          "stone_moissanite": "Iskri najjače, s puno boja u svjetlu. Gotovo jednako tvrd kao dijamant.",
-          "stone_lab": "Pravi dijamant, samo je izrastao u laboratoriju umjesto u zemlji.",
-          "stone_cirkon": "Čist, bijeli sjaj za najmanji budžet.",
           "watch_title1": "Svaki zupčanik ima svoj posao.",
           "watch_title2": "Svaka kazaljka svoj ritam.",
           "watch_title3": "A vrijeme je vaše.",

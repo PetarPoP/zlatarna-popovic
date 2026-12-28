@@ -1,6 +1,6 @@
 # Zlatarna Popović
 
-Stranica zlatarne: film od komada zlata do vera, isprobavanje gravure, kamenje, sat, galerija i upit za termin.
+Stranica zlatarne: film od komada zlata do vera, isprobavanje gravure, sat, galerija i upit za termin.
 Astro, EmDash i React na Cloudflareu (Worker, D1, R2).
 
 Uživo: https://zlatarna-popovic.pop-sites.workers.dev
@@ -25,7 +25,7 @@ Adresa je `/admin`.
 | Nakit u galeriji i na naslovnici | **Komadi** |
 | Gumbi s primjerima slika za privjesak | **Primjeri gravure** |
 | Adresa, telefon, e-mail, radno vrijeme | **Kontakt i radno vrijeme** |
-| Naslovi i tekstovi, opisi kamenja | **Tekstovi naslovnice** |
+| Naslovi i tekstovi | **Tekstovi naslovnice** |
 
 Promjena se vidi na stranici tek nakon **Publish changes**.
 
@@ -42,7 +42,7 @@ Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
 
 | Što | Gdje |
 | --- | --- |
-| Izbornik, usluge, boje zlata, izvorni tekstovi | `src/zlatarna/content.js` |
+| Izbornik, usluge, početak WhatsApp poruke, izvorni tekstovi | `src/zlatarna/content.js` |
 | Skrol i redoslijed scena | `src/zlatarna/scene.js` |
 | Dolazak i odlazak teksta | `src/zlatarna/arrivals.js`, `src/zlatarna/text-effects.js` |
 | Slova za gravuru, poveznica na galeriju (`SHOW_GALLERY`) | `src/zlatarna/content.js` |
@@ -51,7 +51,7 @@ Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
 | Provjera i spremanje termina | `src/lib/bookings.ts` |
 
 - Koraka zlata mora biti pet, jer su vezani za film.
-- Slike kamenja se zovu `k_zlato_kamen.webp`. Iskre su namještene na kamen u `SPARKLES` u `StonePicker.jsx`.
+- Gumb za WhatsApp piše na broj telefona iz **Kontakt i radno vrijeme**, pa taj broj mora imati WhatsApp.
 - Uz novu sliku privjeska treba promijeniti i položaj gravure: `.pendant canvas` u `zlatarna.css`.
 - Skrol samo bira scenu, a animacija se uvijek odigra do kraja. `RING_SCENES` i `WATCH_SCENES` u `scene.js`
   kažu na kojem dijelu filma scena smije stajati: samo na cijelom prstenu i cijelom satu.

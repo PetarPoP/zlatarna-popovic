@@ -32,7 +32,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna button:disabled { opacity: .36; cursor: default; }
 .zlatarna a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
 @media (hover: hover) { .zlatarna a:hover { color: #80531a; } }
-@media (hover: hover) { .zlatarna .dark a:hover { color: #f0c98b; } }
+@media (hover: hover) { .zlatarna .dark a:where(:not(.button)):hover { color: #f0c98b; } }
 .zlatarna :is(a, button, input, select):focus-visible {outline: 2px solid #c98f45; outline-offset: 4px; border-radius: 3px; }
 .zlatarna .dark { color: var(--cream); }
 .zlatarna .wide { padding-inline: var(--side); }
@@ -137,34 +137,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .rail b { display: block; font: 400 clamp(28px, 2.5vw, 42px)/1.05 Forum, serif; letter-spacing: -.015em; }
 .zlatarna figcaption span { display: block; margin-top: 5px; color: var(--ink-soft); }
 
-/* 5. Stones */
-.zlatarna .stones { position: relative; padding-block: calc(var(--u) * .14); background: var(--mist); }
-.zlatarna .stones-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 40px 6vw; }
-.zlatarna .stone-picture { position: relative; justify-self: center; width: 100%; max-width: calc(var(--u) * .92); aspect-ratio: 1; }
-.zlatarna .stone-picture img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scale(1.26); filter: drop-shadow(0 40px 30px rgba(28, 44, 34, .22)); transition: opacity .55s; }
-.zlatarna .stone-picture img[data-shown=true] { opacity: 1; }
-.zlatarna .sparkles { position: absolute; inset: 0; pointer-events: none; }
-.zlatarna .sparkles i { position: absolute; width: var(--size); height: var(--size); margin: calc(var(--size) / -2); background: var(--color); clip-path: polygon(50% 0, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0 50%, 46% 46%); opacity: 0; animation: zlatarna-sparkle ease-in-out infinite; }
-.zlatarna [data-stone=lab] i { background: #fff; scale: .78; }
-.zlatarna [data-stone=cirkon] i { background: #fff; scale: .52; }
-.zlatarna [data-stone=cirkon] i:nth-child(even) { display: none; }
-@keyframes zlatarna-sparkle {
-  0%, 62%, 100% { opacity: 0; transform: scale(.2) rotate(0); }
-  74% { opacity: 1; transform: scale(1) rotate(24deg); }
-  86% { opacity: 0; transform: scale(.3) rotate(50deg); }
-}
-.zlatarna .stone-choice { display: grid; justify-items: start; gap: 26px; margin-top: 38px; }
-.zlatarna .stone-choice legend { margin-bottom: 12px; font-weight: 600; }
-.zlatarna .pills { display: flex; flex-wrap: wrap; gap: 10px; }
-.zlatarna .pills button { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; border: 1px solid var(--line); border-radius: 99px; transition: background .2s, border-color .2s; }
-.zlatarna .pills button:has(i) { padding-left: 12px; }
-@media (hover: hover) { .zlatarna .pills button:hover { border-color: var(--leaf); } }
-.zlatarna .pills button[aria-pressed=true] { border-color: var(--leaf); background: var(--leaf); color: var(--cream); }
-.zlatarna .pills i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(16, 36, 29, .18); }
-.zlatarna .stone-name { font: 400 32px/1.15 Forum, serif; letter-spacing: -.01em; }
-.zlatarna .stone-text { min-height: 3em; margin-top: 8px; }
-
-/* 6. Watch that puts itself together */
+/* 5. Watch that puts itself together */
 .zlatarna .watch { position: relative; height: calc(var(--u) * 3.7); background: var(--green); }
 .zlatarna .watch-pin { position: sticky; top: 0; height: var(--u); overflow: hidden; }
 .zlatarna .watch-picture { position: absolute; inset: 0 0 0 auto; width: 62%; }
@@ -173,16 +146,34 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .watch-title .title { font-size: clamp(44px, 5.6vw, 96px); }
 .zlatarna .open-now { max-width: 27em; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(246, 239, 228, .3); font-weight: 600; }
 
-/* 7. Booking */
+/* 6. Booking */
 .zlatarna .booking { --edge: #6f8378; --free: #e3ede5; position: relative; padding-block: calc(var(--u) * .08); background: var(--green); }
-.zlatarna .booking-grid { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: start; gap: 48px 5vw; }
+.zlatarna .booking-grid { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, .72fr); align-items: start; column-gap: 5vw; }
 .zlatarna .booking .title { font-size: clamp(44px, 5vw, 84px); }
-.zlatarna .card { padding: clamp(24px, 2.4vw, 36px); border-radius: 4px; background: #fff; color: var(--ink); box-shadow: 0 40px 80px rgba(0, 10, 7, .4); }
+.zlatarna .open-form { gap: 14px; min-width: 300px; min-height: 68px; margin-top: 36px; font-size: 22px; }
+.zlatarna .open-form svg { transition: rotate .4s; }
+.zlatarna .open-form[aria-expanded=true] { background: none; box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold); }
+.zlatarna .open-form[aria-expanded=true] svg { rotate: 180deg; }
+/* The form slides out from under its button */
+.zlatarna .card { scroll-margin-block: 20px; display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; border-radius: 4px; background: #fff; color: var(--ink); box-shadow: 0 40px 80px rgba(0, 10, 7, .4); transition: grid-template-rows .55s cubic-bezier(.2, .8, .2, 1), margin .55s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility .55s; }
+.zlatarna .card[data-open] { grid-template-rows: 1fr; visibility: visible; opacity: 1; margin-top: 40px; }
+.zlatarna .card > div { min-height: 0; overflow: hidden; }
+.zlatarna .card-page { padding: clamp(24px, 2.4vw, 36px); }
+@media (min-width: 720px) {
+  .zlatarna .booking-grid .card { grid-area: 2 / 1 / auto / -1; }
+  .zlatarna .booking dl { margin-top: 10px; }
+}
+@media (min-width: 1100px) {
+  .zlatarna .card form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 4vw; }
+  .zlatarna .card fieldset:nth-of-type(3) { grid-area: 1 / 2 / span 2; }
+  .zlatarna .card form > :is(.error, .send) { grid-column: 1 / -1; }
+}
 .zlatarna .card .error { color: #9a2a12; }
 @media (hover: hover) { .zlatarna .card a:hover { color: #80531a; } }
 .zlatarna dl { display: grid; gap: 22px; margin-top: 40px; }
 .zlatarna dt { color: #b3c4ba; }
 .zlatarna dd { font-size: 22px; line-height: 1.35; }
+.zlatarna .whatsapp { gap: 10px; margin-top: 10px; font-size: 18px; }
 .zlatarna form { display: grid; gap: 26px; counter-reset: step; }
 .zlatarna form .step { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font: 400 26px/1.1 Forum, serif; letter-spacing: -.01em; counter-increment: step; }
 .zlatarna .step::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1a0d04; font: 600 15px/1 'Hanken Grotesk', sans-serif; }
@@ -238,7 +229,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
   .zlatarna .story p { margin-top: 16px; }
   .zlatarna .actions { margin-top: 24px; }
 
-  .zlatarna :is(.engraving-head, .photo-grid, .stones-grid, .booking-grid, .fields) { grid-template-columns: minmax(0, 1fr); }
+  .zlatarna :is(.engraving-head, .photo-grid, .booking-grid, .fields) { grid-template-columns: minmax(0, 1fr); }
   .zlatarna .engraving { padding-bottom: 80px; }
   .zlatarna .band { width: 138vw; margin-left: -24vw; }
   .zlatarna .pendant { width: 112%; margin-top: 0; }
@@ -253,13 +244,15 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
   .zlatarna .rail b { font-size: 25px; }
   .zlatarna .rail figcaption span { font-size: 16px; }
 
-  .zlatarna .watch-picture { inset: 0 0 auto; width: 100%; height: 58%; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 86%, transparent); }
-  .zlatarna .watch-title { top: 56%; justify-content: flex-start; width: 100%; }
+  .zlatarna .watch-picture { inset: 0 0 auto; width: 100%; height: 80%; -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 12%, #000 74%, transparent); }
+  .zlatarna .watch-title { justify-content: flex-end; width: 100%; padding-bottom: calc(var(--u) * .075); }
   .zlatarna .watch-title .title { font-size: clamp(34px, 10vw, 46px); }
   .zlatarna .watch-title .body { margin-top: 14px; }
   .zlatarna .open-now { margin-top: 16px; padding-top: 14px; }
   .zlatarna .choices button { padding: 0 11px; font-size: 16px; }
-  .zlatarna .card { margin-inline: -10px; padding: 24px 18px; }
+  .zlatarna .open-form { width: 100%; }
+  .zlatarna .card { margin-inline: -10px; }
+  .zlatarna .card-page { padding: 24px 18px; }
   .zlatarna .send .button { width: 100%; }
 }
 
@@ -269,8 +262,8 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna :is(button, .button) { user-select: none; -webkit-user-select: none; }
 .zlatarna .button { transition: background .25s, scale .22s cubic-bezier(.2, .8, .2, 1); }
 .zlatarna .button:active { scale: .97; transition: background .1s, scale .1s; }
-.zlatarna :is(.chips, .pills, .choices, .days) button { transition: background .2s, color .2s, border-color .2s, scale .22s cubic-bezier(.2, .8, .2, 1); }
-.zlatarna :is(.chips, .pills, .choices, .days, .month) button:active:not(:disabled) { scale: .96; transition-duration: .1s; }
+.zlatarna :is(.chips, .choices, .days) button { transition: background .2s, color .2s, border-color .2s, scale .22s cubic-bezier(.2, .8, .2, 1); }
+.zlatarna :is(.chips, .choices, .days, .month) button:active:not(:disabled) { scale: .96; transition-duration: .1s; }
 .zlatarna .button[aria-busy=true] { position: relative; cursor: progress; }
 .zlatarna .button[aria-busy=true] span { opacity: 0; }
 .zlatarna .button[aria-busy=true]::after { content: ''; position: absolute; width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: zlatarna-turn .9s linear infinite; }

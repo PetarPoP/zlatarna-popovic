@@ -1,5 +1,5 @@
 // The texts the site was designed with. They show until the CMS is set up, and fill in for fields left empty there.
-// Labels tied to the code (menu, services, gold colours) are changed here, the rest in the CMS.
+// Labels tied to the code (menu, services, start of a WhatsApp chat) are changed here, the rest in the CMS.
 
 // Pictures live in public/zlatarna.
 export const asset = (name) => `/zlatarna/${name}`;
@@ -27,11 +27,8 @@ export const isService = (text) => text.startsWith(otherService('')) || (text !=
 /** Used by both the form and the server. */
 export const isEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
 
-export const golds = [
-  { id: 'zuto', label: 'Žuto', name: 'Žuto zlato', color: 'linear-gradient(135deg, #ffe3a6, #c98a35)' },
-  { id: 'bijelo', label: 'Bijelo', name: 'Bijelo zlato', color: 'linear-gradient(135deg, #fff, #a9acaa)' },
-  { id: 'ruza', label: 'Ružičasto', name: 'Ružičasto zlato', color: 'linear-gradient(135deg, #ffd9c2, #c67c5a)' },
-];
+/** How a WhatsApp chat starts. The visitor finishes the sentence. */
+export const WHATSAPP_START = 'Dobar dan, zanima me ';
 
 // Letters for the engraving, the first one is on the ring at the start. A new font is imported in TextEngraving.jsx.
 export const engravingFonts = [
@@ -90,14 +87,6 @@ export const defaults = {
     { id: 'bijelo-zlato', name: 'Bijelo zlato', note: 'Mat za njega, sjaj za nju', category: 'Vere', featured: true, src: asset('v_bijele.webp') },
     { id: 'prsten-s-nizom', name: 'Prsten s nizom', note: 'Kamen do kamena', category: 'Prstenje', featured: true, src: asset('v_niz.webp') },
     { id: 'zarucnicki-halo', name: 'Zaručnički halo', note: 'Veliki kamen u vijencu malih', category: 'Prstenje', featured: true, src: asset('z_halo.webp') },
-  ],
-
-  stonesTitle: 'Koji kamen za veliko pitanje?',
-  // Pictures are named k_<gold>_<stone>.webp
-  stones: [
-    { id: 'moissanite', label: 'Moissanite', name: 'moissanite', text: 'Iskri najjače, s puno boja u svjetlu. Gotovo jednako tvrd kao dijamant.' },
-    { id: 'lab', label: 'Lab grown dijamant', name: 'lab grown dijamant', text: 'Pravi dijamant, samo je izrastao u laboratoriju umjesto u zemlji.' },
-    { id: 'cirkon', label: 'Cirkon', name: 'cirkon', text: 'Čist, bijeli sjaj za najmanji budžet.' },
   ],
 
   watch: {

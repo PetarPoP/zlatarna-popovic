@@ -49,7 +49,7 @@ const toExample = ({ data: d }: Row) => ({ label: text(d.title), src: picture(d)
 /** The page's texts: what the CMS says, or the design's own text for a field left empty. */
 function toTexts(d: Data) {
   const say = (field: string, original: string) => typeset(text(d[field]) || original);
-  const { story, textEngraving, photoEngraving, stones, watch, booking } = defaults;
+  const { story, textEngraving, photoEngraving, watch, booking } = defaults;
   return {
     story: story.map((step, i) => ({ ...step, title: say(`story${i + 1}_title`, step.title), text: say(`story${i + 1}_text`, step.text) })),
     textEngraving: {
@@ -59,8 +59,6 @@ function toTexts(d: Data) {
     },
     photoEngraving: { title: say('photo_title', photoEngraving.title), text: say('photo_text', photoEngraving.text) },
     piecesTitle: say('pieces_title', defaults.piecesTitle),
-    stonesTitle: say('stones_title', defaults.stonesTitle),
-    stones: stones.map((stone) => ({ ...stone, text: say(`stone_${stone.id}`, stone.text) })),
     watch: { titles: watch.titles.map((title, i) => say(`watch_title${i + 1}`, title)), text: say('watch_text', watch.text) },
     booking: { title: say('booking_title', booking.title), text: say('booking_text', booking.text) },
   };

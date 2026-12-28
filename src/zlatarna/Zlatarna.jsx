@@ -3,7 +3,6 @@ import AnimatedText from './AnimatedText.jsx';
 import Booking from './Booking.jsx';
 import OpenNow from './OpenNow.jsx';
 import PhotoEngraving from './PhotoEngraving.jsx';
-import StonePicker from './StonePicker.jsx';
 import TextEngraving from './TextEngraving.jsx';
 import { NAME, SHOW_GALLERY, menu, services } from './content.js';
 import { ContentContext, useContent } from './content-context.js';
@@ -126,7 +125,6 @@ export default function Zlatarna({ content }) {
           <TextEngraving ask={ask} />
           <PhotoEngraving ask={ask} />
           <Pieces />
-          <StonePicker ask={ask} />
           <Watch />
           <Booking request={request} />
         </main>

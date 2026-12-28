@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AnimatedText from './AnimatedText.jsx';
-import { isEmail, otherService, services } from './content.js';
+import { WHATSAPP_START, isEmail, otherService, services } from './content.js';
 import { useContent } from './content-context.js';
 import { hoursText, timesOn } from './hours.js';
 import { sendBooking } from './send-booking.js';
@@ -15,9 +15,18 @@ const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getD
 const longDate = (d) => `${DAYS[d.getDay()]}, ${d.getDate()}.\u00a0${d.getMonth() + 1}.\u00a0${d.getFullYear()}.`;
 const shortDate = (d) => `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}.`;
 const phoneLink = (phone) => `tel:${phone.replaceAll(' ', '')}`;
+/** WhatsApp takes only digits with the country code. A number written as 063... is from Bosnia and Herzegovina. */
+const whatsAppLink = (phone) => {
+  const number = phone.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '387');
+  return `https://wa.me/${number}?text=${encodeURIComponent(WHATSAPP_START)}`;
+};
 
 const Arrow = ({ d }) => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={d} /></svg>
+);
+
+const WhatsAppIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>
 );
 
 function Calendar({ value, onChange }) {
@@ -119,6 +128,7 @@ function Contact() {
         <dt>Kontakt</dt>
         <dd><a className="link" href={phoneLink(shop.phone)}>{shop.phone}</a></dd>
         {shop.email && <dd><a className="link" href={`mailto:${shop.email}`}>{shop.email}</a></dd>}
+        <dd><a className="button whatsapp" href={whatsAppLink(shop.phone)} target="_blank" rel="noopener"><WhatsAppIcon />WhatsApp</a></dd>
       </div>
     </dl>
   );
@@ -237,7 +247,20 @@ function BookingForm({ request, onDone }) {
 export default function Booking({ request }) {
   const { booking } = useContent();
   const [answer, setAnswer] = useState('');
+  const [open, setOpen] = useState(false);
+  const card = useRef(null);
   const thanks = useRef(null);
+
+  /** Shows as much of the form as fits. */
+  const reveal = () => card.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  // A link that fills in the form also opens it. Its own scroll (`anchors` in scene.js) has to end first.
+  useEffect(() => {
+    if (!request) return;
+    setOpen(true);
+    const timer = setTimeout(reveal, 1500);
+    return () => clearTimeout(timer);
+  }, [request]);
 
   // The page gets shorter when the form goes away: keep the answer in view
   useEffect(() => {
@@ -250,12 +273,22 @@ export default function Booking({ request }) {
         <div>
           <AnimatedText className="display title" effect="roll">{booking.title}</AnimatedText>
           <AnimatedText as="p" className="body" effect="words">{booking.text}</AnimatedText>
-          <Contact />
+          {!answer && (
+            <button type="button" className="button open-form" aria-expanded={open} aria-controls="upit" onClick={() => setOpen(!open)}>
+              {open ? 'Zatvori upit' : 'Pošalji upit'}
+              <Arrow d="m4 7.5 6 6 6-6" />
+            </button>
+          )}
         </div>
-        <div className="card">
-          <p ref={thanks} className="thanks" role="status">{answer}</p>
-          {!answer && <BookingForm request={request} onDone={setAnswer} />}
+        <div ref={card} className="card" id="upit" data-open={open ? '' : undefined} inert={!open} onTransitionEnd={(event) => open && event.propertyName === 'grid-template-rows' && reveal()}>
+          <div>
+            <div className="card-page">
+              <p ref={thanks} className="thanks" role="status">{answer}</p>
+              {!answer && <BookingForm request={request} onDone={setAnswer} />}
+            </div>
+          </div>
         </div>
+        <Contact />
       </div>
     </section>
   );

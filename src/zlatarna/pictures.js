@@ -131,7 +131,7 @@ export function createWatch(canvas, source) {
   const c = canvas.getContext('2d');
   return ({ film, direction, phone, time }) => {
     const { width, height } = canvas;
-    const size = phone ? Math.min(width * 1.12, height * 1.05) : Math.min(width * 1.06, height * 1.12);
+    const size = phone ? Math.min(width * 1.25, height * 0.92) : Math.min(width * 1.06, height * 1.12);
     if (source.live) {
       const picture = source.live.draw(film, { width, height, size, time });
       c.clearRect(0, 0, width, height);
