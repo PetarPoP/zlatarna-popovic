@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AnimatedText from './AnimatedText.jsx';
-import { isEmail, services } from './content.js';
+import { isEmail, otherService, services } from './content.js';
 import { useContent } from './content-context.js';
 import { hoursText, timesOn } from './hours.js';
 import { sendBooking } from './send-booking.js';
@@ -13,6 +13,7 @@ const MONTHS_AHEAD = 11; // the server takes bookings up to a year ahead
 const pad = (n) => String(n).padStart(2, '0');
 const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const longDate = (d) => `${DAYS[d.getDay()]}, ${d.getDate()}.\u00a0${d.getMonth() + 1}.\u00a0${d.getFullYear()}.`;
+const shortDate = (d) => `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}.`;
 const phoneLink = (phone) => `tel:${phone.replaceAll(' ', '')}`;
 
 const Arrow = ({ d }) => (
@@ -57,25 +58,36 @@ function Calendar({ value, onChange }) {
   );
 }
 
-function Times({ day, value, onChange }) {
-  const { hours } = useContent();
-  if (!day) return <p className="soft">Prvo odaberite dan.</p>;
+/** A field that opens the calendar. */
+function DayField({ value, error, onChange }) {
+  const popup = useRef(null);
+  const pick = (day) => {
+    onChange(day);
+    popup.current.hidePopover();
+  };
   return (
-    <div className="choices">
-      {timesOn(hours[day.getDay()]).map((time) => (
-        <button key={time} type="button" aria-pressed={time === value} onClick={() => onChange(time)}>{time}</button>
-      ))}
+    <div data-field="date">
+      <span id="day-label">Dan</span>
+      <button type="button" className="field day" popoverTarget="day-popup" aria-labelledby="day-label day-value" aria-describedby="date-error" data-wrong={error ? '' : undefined}>
+        <span id="day-value">{value ? shortDate(value) : 'Odaberite'}</span>
+      </button>
+      <div ref={popup} id="day-popup" className="popup" popover="auto" role="dialog" aria-label="Odaberite dan">
+        <Calendar value={value} onChange={pick} />
+      </div>
+      <p className="error" id="date-error" role="alert">{error}</p>
     </div>
   );
 }
 
+const timesFor = (day, hours) => (day ? timesOn(hours[day.getDay()]) : []);
+
 /** A text field with its error right below it. */
-function Field({ label, name, error, className, ...input }) {
+function Field({ as: Input = 'input', label, name, error, className, ...input }) {
   return (
     <div className={className}>
       <label>
         {label}
-        <input className="field" name={name} aria-invalid={error ? true : undefined} aria-describedby={`${name}-error`} {...input} />
+        <Input className="field" name={name} aria-invalid={error ? true : undefined} aria-describedby={`${name}-error`} {...input} />
       </label>
       <p className="error" id={`${name}-error`} role="alert">{error}</p>
     </div>
@@ -85,8 +97,9 @@ function Field({ label, name, error, className, ...input }) {
 // What to say about each thing that is still missing, in the order of the form
 const CHECKS = [
   ['service', (b) => b.service, 'Odaberite zbog čega dolazite.'],
+  ['reason', (b) => b.service !== services.other || b.reason, 'Upišite zbog čega dolazite.'],
   ['date', (b) => b.date, 'Odaberite dan.'],
-  ['time', (b) => b.time, 'Odaberite sat.'],
+  ['time', (b) => !b.date || b.time, 'Odaberite sat.'], // can't be picked before the day
   ['name', (b) => b.name, 'Upišite ime, da znamo koga očekujemo.'],
   ['phone', (b) => b.phone.replace(/\D/g, '').length >= 6, 'Upišite broj telefona na koji vam možemo potvrditi termin.'],
   ['email', (b) => isEmail(b.email), 'Upišite cijelu e-mail adresu, npr. ana@primjer.com.'],
@@ -112,7 +125,7 @@ function Contact() {
 }
 
 function BookingForm({ request, onDone }) {
-  const { shop } = useContent();
+  const { shop, hours } = useContent();
   const [service, setService] = useState('');
   const [day, setDay] = useState(null);
   const [time, setTime] = useState('');
@@ -124,11 +137,22 @@ function BookingForm({ request, onDone }) {
 
   useEffect(() => {
     if (!request) return;
-    if (request.service) setService(request.service);
+    if (request.service) pickService(request.service);
     note.current.value = request.note;
-    clear('service');
     clear('note');
   }, [request]);
+
+  const pickService = (next) => {
+    setService(next);
+    clear('service');
+    clear('reason');
+  };
+  const pickDay = (next) => {
+    setDay(next);
+    // Saturday is shorter: keep the time only if that day has it
+    if (!timesFor(next, hours).includes(time)) setTime('');
+    clear('date');
+  };
 
   const clear = (field) => setErrors(({ [field]: _, ...rest }) => rest);
   // Something typed wrong is said on leaving the field, something left empty only on sending
@@ -149,12 +173,13 @@ function BookingForm({ request, onDone }) {
     setFailure(null);
     const [firstWrong] = Object.keys(found);
     if (firstWrong) {
-      form.current.querySelector(`[data-field=${firstWrong}] button:not(:disabled), input[name=${firstWrong}]`)?.focus();
+      form.current.querySelector(`[data-field=${firstWrong}] button:not(:disabled), [name=${firstWrong}]`)?.focus();
       return;
     }
     setSending(true);
     try {
-      await sendBooking(booking);
+      const { reason, ...rest } = booking;
+      await sendBooking(reason ? { ...rest, service: otherService(reason) } : rest);
       onDone(`Hvala, ${booking.name}. Vaš upit: ${summary}. Javit ćemo se na ${booking.phone} s potvrdom.`);
     } catch (reason) {
       console.error(reason);
@@ -166,33 +191,36 @@ function BookingForm({ request, onDone }) {
   return (
     <form ref={form} onSubmit={submit} noValidate>
       <fieldset data-field="service">
-        <legend>Zbog čega dolazite?</legend>
+        <legend className="step">Zbog čega dolazite?</legend>
         <div className="choices services">
           {Object.values(services).map((s) => (
-            <button key={s} type="button" aria-pressed={s === service} onClick={() => { setService(s); clear('service'); }}>{s}</button>
+            <button key={s} type="button" aria-pressed={s === service} onClick={() => pickService(s)}>{s}</button>
           ))}
         </div>
         <p className="error" role="alert">{errors.service}</p>
+        {service === services.other && <Field label="Zbog čega drugog?" type="text" maxLength={80} className="reason" {...typing('reason')} />}
       </fieldset>
-      <div className="when">
-        <div data-field="date">
-          <Calendar value={day} onChange={(d) => { setDay(d); setTime(''); clear('date'); }} />
-          <p className="error" role="alert">{errors.date}</p>
+      <fieldset>
+        <legend className="step">Kada vam odgovara?</legend>
+        <div className="fields when">
+          <DayField value={day} error={errors.date} onChange={pickDay} />
+          <Field as="select" label="Sat" {...typing('time')} disabled={!day} value={time} onChange={(e) => { setTime(e.target.value); clear('time'); }}>
+            <option value="" disabled>{day ? 'Odaberite' : 'Prvo odaberite dan'}</option>
+            {timesFor(day, hours).map((t) => <option key={t} value={t}>{t}</option>)}
+          </Field>
         </div>
-        <fieldset data-field="time">
-          <legend>Sat</legend>
-          <Times day={day} value={time} onChange={(t) => { setTime(t); clear('time'); }} />
-          <p className="error" role="alert">{day && errors.time}</p>
-        </fieldset>
-      </div>
-      <div className="fields">
-        <Field label="Ime i prezime" type="text" autoComplete="name" maxLength={80} className="full" {...typing('name')} />
-        <Field label="Telefon" type="tel" autoComplete="tel" maxLength={40} {...typing('phone')} />
-        <Field label="E-mail" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={120} {...typing('email')} />
-        <Field label="Napomena" type="text" maxLength={500} className="full" ref={note} {...typing('note')} />
-        {/* Only robots fill this in */}
-        <div className="only-read" aria-hidden="true"><label>Web<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      </div>
+      </fieldset>
+      <fieldset>
+        <legend className="step">Vaši podaci</legend>
+        <div className="fields">
+          <Field label="Ime i prezime" type="text" autoComplete="name" maxLength={80} {...typing('name')} />
+          <Field label="Telefon" type="tel" autoComplete="tel" maxLength={40} {...typing('phone')} />
+          <Field label="E-mail" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={120} {...typing('email')} />
+          <Field as="textarea" label="Napomena" rows={1} maxLength={500} ref={note} {...typing('note')} />
+          {/* Only robots fill this in */}
+          <div className="only-read" aria-hidden="true"><label>Web<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
+        </div>
+      </fieldset>
       <p className="error" role="alert">{failure}</p>
       <div className="send">
         <div>
@@ -217,14 +245,14 @@ export default function Booking({ request }) {
   }, [answer]);
 
   return (
-    <section className="booking" id="termin">
+    <section className="booking dark" id="termin">
       <div className="wide booking-grid">
         <div>
           <AnimatedText className="display title" effect="roll">{booking.title}</AnimatedText>
           <AnimatedText as="p" className="body" effect="words">{booking.text}</AnimatedText>
           <Contact />
         </div>
-        <div>
+        <div className="card">
           <p ref={thanks} className="thanks" role="status">{answer}</p>
           {!answer && <BookingForm request={request} onDone={setAnswer} />}
         </div>

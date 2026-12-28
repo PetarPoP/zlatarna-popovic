@@ -1,6 +1,6 @@
 // Booking requests. They share the D1 database with EmDash but are not CMS content, so no public API returns them.
 import { env } from 'cloudflare:workers';
-import { TIME_ZONE, isEmail, services } from '../zlatarna/content.js';
+import { TIME_ZONE, isEmail, isService } from '../zlatarna/content.js';
 import { timesOn } from '../zlatarna/hours.js';
 import type { Content } from './content';
 
@@ -38,7 +38,7 @@ const clip = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slic
 
 export function readBooking(d: Record<string, unknown>): Booking {
   return {
-    service: clip(d.service, 60),
+    service: clip(d.service, 100),
     date: clip(d.date, 10),
     time: clip(d.time, 5),
     name: clip(d.name, 80),
@@ -60,7 +60,7 @@ function bookableWeekday(date: string, now: Date) {
 
 /** What is wrong with a booking, in words for the visitor, or undefined when it is fine. */
 export function findProblem(b: Booking, hours: Content['hours'], now = new Date()) {
-  if (!Object.values(services).includes(b.service)) return 'Odaberite zbog čega dolazite.';
+  if (!isService(b.service)) return 'Odaberite zbog čega dolazite.';
   const weekday = bookableWeekday(b.date, now);
   if (weekday < 0 || !timesOn(hours[weekday]).includes(b.time)) return 'Taj termin nije moguće odabrati. Odaberite drugi dan ili sat.';
   if (!b.name || b.phone.replace(/\D/g, '').length < 6) return 'Upišite ime i broj telefona.';

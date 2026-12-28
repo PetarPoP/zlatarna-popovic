@@ -16,7 +16,13 @@ export const services = {
   watches: 'Satovi',
   repair: 'Popravak nakita',
   appraisal: 'Procjena vrijednosti',
+  other: 'Nešto drugo',
 };
+
+/** What the form sends for "other" is the label and the visitor's own words. */
+export const otherService = (reason) => `${services.other}: ${reason}`;
+/** Used by the server. "Other" counts only with the visitor's words. */
+export const isService = (text) => text.startsWith(otherService('')) || (text !== services.other && Object.values(services).includes(text));
 
 /** Used by both the form and the server. */
 export const isEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);

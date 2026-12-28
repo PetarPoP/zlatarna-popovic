@@ -7,7 +7,6 @@
   --green: #0a251e;
   --leaf: #10342a;
   --mist: #e4e8e0;
-  --paper: #f3f5f0;
   --ink: #10241d;
   --ink-soft: #3e5248;
   --line: #9daea3;
@@ -28,7 +27,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna fieldset { min-width: 0; }
 .zlatarna legend { padding: 0; }
 .zlatarna :is(img, svg, canvas) { display: block; }
-.zlatarna :is(button, input, select) { font: inherit; color: inherit; }
+.zlatarna :is(button, input, select, textarea) { font: inherit; color: inherit; }
 .zlatarna button { padding: 0; border: 0; background: none; cursor: pointer; }
 .zlatarna button:disabled { opacity: .36; cursor: default; }
 .zlatarna a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 1px; }
@@ -103,7 +102,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 @supports (appearance: base-select) {
   .zlatarna select.field, .zlatarna select.field::picker(select) { appearance: base-select; }
   .zlatarna select.field { display: flex; align-items: center; justify-content: space-between; }
-  .zlatarna select.field::picker-icon { content: ''; width: 9px; height: 9px; margin: -5px 5px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .2s, margin .2s; }
+  .zlatarna select.field::picker-icon { content: ''; flex: none; width: 9px; height: 9px; margin: -5px 5px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .2s, margin .2s; }
   .zlatarna select.field:open::picker-icon { margin-top: 5px; rotate: 225deg; }
   .zlatarna select.field::picker(select) { margin-block: 8px; padding: 6px; border: 1px solid rgba(246, 239, 228, .3); border-radius: 2px; background: #103229; box-shadow: 0 24px 50px rgba(0, 10, 7, .5); opacity: 0; scale: .96; transform-origin: top; transition: opacity .14s, scale .14s, display .14s allow-discrete, overlay .14s allow-discrete; }
   .zlatarna select.field:open::picker(select) { opacity: 1; scale: 1; transition-duration: .12s, .2s, .2s, .2s; }
@@ -175,29 +174,54 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna .open-now { max-width: 27em; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(246, 239, 228, .3); font-weight: 600; }
 
 /* 7. Booking */
-.zlatarna .booking { position: relative; padding-block: calc(var(--u) * .13); background: var(--paper); }
-.zlatarna .booking-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: start; gap: 56px 7vw; }
+.zlatarna .booking { --edge: #6f8378; --free: #e3ede5; position: relative; padding-block: calc(var(--u) * .08); background: var(--green); }
+.zlatarna .booking-grid { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: start; gap: 48px 5vw; }
+.zlatarna .booking .title { font-size: clamp(44px, 5vw, 84px); }
+.zlatarna .card { padding: clamp(24px, 2.4vw, 36px); border-radius: 4px; background: #fff; color: var(--ink); box-shadow: 0 40px 80px rgba(0, 10, 7, .4); }
+.zlatarna .card .error { color: #9a2a12; }
+@media (hover: hover) { .zlatarna .card a:hover { color: #80531a; } }
 .zlatarna dl { display: grid; gap: 22px; margin-top: 40px; }
-.zlatarna dt { color: var(--ink-soft); }
+.zlatarna dt { color: #b3c4ba; }
 .zlatarna dd { font-size: 22px; line-height: 1.35; }
-.zlatarna form { display: grid; gap: 34px; }
-.zlatarna form legend { margin-bottom: 14px; font: 400 30px/1.1 Forum, serif; letter-spacing: -.01em; }
+.zlatarna form { display: grid; gap: 26px; counter-reset: step; }
+.zlatarna form .step { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font: 400 26px/1.1 Forum, serif; letter-spacing: -.01em; counter-increment: step; }
+.zlatarna .step::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1a0d04; font: 600 15px/1 'Hanken Grotesk', sans-serif; }
 .zlatarna .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.zlatarna .choices button { min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 2px; background: #fff; transition: background .2s, border-color .2s; }
-.zlatarna .when { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px 40px; }
+.zlatarna .choices button { flex: 1 1 auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 2px; background: #fff; font-size: 17px; font-weight: 500; }
+.zlatarna .reason { margin-top: 14px; }
+/* The calendar opens from its field. Where it can't be tied to the field, it opens in the middle of the screen. */
+.zlatarna .day { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+.zlatarna .day::after { content: ''; width: 9px; height: 9px; margin: -5px 5px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.zlatarna .popup { width: min(360px, 100vw - 20px); padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); box-shadow: 0 24px 50px rgba(0, 10, 7, .35); }
+@supports (position-area: block-end) {
+  .zlatarna .popup { width: anchor-size(width); inset: auto; margin: 6px 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+}
 .zlatarna .month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .zlatarna .month p { font-weight: 600; }
 .zlatarna .month button { display: grid; place-items: center; width: 44px; height: 44px; }
 .zlatarna :is(.weekdays, .days) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .zlatarna .weekdays { margin-bottom: 4px; color: var(--ink-soft); font-size: 15px; }
-.zlatarna .days button { min-height: 46px; border: 1px solid transparent; border-radius: 2px; font-variant-numeric: tabular-nums; }
+.zlatarna .days { gap: 4px; }
+.zlatarna .days button { min-height: 44px; border: 1px solid transparent; border-radius: 2px; font-variant-numeric: tabular-nums; }
+.zlatarna .days button:not(:disabled) { background: var(--free); font-weight: 600; }
 @media (hover: hover) { .zlatarna :is(.choices, .days) button:not(:disabled):hover { border-color: var(--leaf); } }
 .zlatarna :is(.choices, .days) button[aria-pressed=true] { border-color: var(--leaf); background: var(--leaf); color: var(--cream); }
-.zlatarna .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 30px; }
-.zlatarna .fields label { font-weight: 500; }
-.zlatarna .fields .full { grid-column: 1 / -1; }
-.zlatarna .fields .field { min-height: 50px; font-size: 19px; }
-.zlatarna .send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; padding-top: 24px; border-top: 1px solid #b9c5bc; }
+.zlatarna .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+/* The calendar is as wide as its field: when two columns make it too narrow for a finger, they stack. */
+.zlatarna .fields.when { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
+.zlatarna .card select.field:disabled { border-color: var(--line); background: #f1f4f0; color: var(--ink-soft); cursor: default; }
+.zlatarna .card :is(label, #day-label) { font-size: 16px; font-weight: 500; }
+.zlatarna .card .field { min-height: 48px; margin-top: 4px; padding: 9px 14px; border: 1px solid var(--edge); border-radius: 2px; background: #fff; font-size: 18px; font-weight: 400; transition: border-color .2s, box-shadow .2s; }
+.zlatarna .card .field:is(:focus, :has(+ :popover-open)) { outline: 0; border-color: var(--leaf); box-shadow: 0 0 0 2px var(--leaf); }
+.zlatarna .card .field:is([aria-invalid=true], [data-wrong]) { border-color: #9a2a12; }
+.zlatarna textarea.field { resize: vertical; field-sizing: content; max-height: 9em; }
+.zlatarna .card select.field option { min-height: 42px; background: #fff; color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.zlatarna .card select.field option:is(:hover, :focus-visible, :checked) { background: var(--free); }
+.zlatarna .card select.field option:disabled { display: none; }
+@supports (appearance: base-select) {
+  .zlatarna .card select.field::picker(select) { border-color: var(--line); background: #fff; box-shadow: 0 24px 50px rgba(0, 10, 7, .35); }
+}
+.zlatarna .send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; padding-top: 18px; border-top: 1px solid #b9c5bc; }
 .zlatarna .send p { max-width: 24em; }
 .zlatarna .thanks { font: 400 clamp(28px, 2.6vw, 40px)/1.2 Forum, serif; letter-spacing: -.01em; }
 
@@ -214,7 +238,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
   .zlatarna .story p { margin-top: 16px; }
   .zlatarna .actions { margin-top: 24px; }
 
-  .zlatarna :is(.engraving-head, .photo-grid, .stones-grid, .booking-grid, .when, .fields) { grid-template-columns: minmax(0, 1fr); }
+  .zlatarna :is(.engraving-head, .photo-grid, .stones-grid, .booking-grid, .fields) { grid-template-columns: minmax(0, 1fr); }
   .zlatarna .engraving { padding-bottom: 80px; }
   .zlatarna .band { width: 138vw; margin-left: -24vw; }
   .zlatarna .pendant { width: 112%; margin-top: 0; }
@@ -234,7 +258,9 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
   .zlatarna .watch-title .title { font-size: clamp(34px, 10vw, 46px); }
   .zlatarna .watch-title .body { margin-top: 14px; }
   .zlatarna .open-now { margin-top: 16px; padding-top: 14px; }
-  .zlatarna .services button { flex: 1 1 100%; text-align: left; }
+  .zlatarna .choices button { padding: 0 11px; font-size: 16px; }
+  .zlatarna .card { margin-inline: -10px; padding: 24px 18px; }
+  .zlatarna .send .button { width: 100%; }
 }
 
 
@@ -243,7 +269,7 @@ body:has(.zlatarna) { margin: 0; background: #0e0806; }
 .zlatarna :is(button, .button) { user-select: none; -webkit-user-select: none; }
 .zlatarna .button { transition: background .25s, scale .22s cubic-bezier(.2, .8, .2, 1); }
 .zlatarna .button:active { scale: .97; transition: background .1s, scale .1s; }
-.zlatarna :is(.chips, .pills, .choices) button { transition: background .2s, color .2s, border-color .2s, scale .22s cubic-bezier(.2, .8, .2, 1); }
+.zlatarna :is(.chips, .pills, .choices, .days) button { transition: background .2s, color .2s, border-color .2s, scale .22s cubic-bezier(.2, .8, .2, 1); }
 .zlatarna :is(.chips, .pills, .choices, .days, .month) button:active:not(:disabled) { scale: .96; transition-duration: .1s; }
 .zlatarna .button[aria-busy=true] { position: relative; cursor: progress; }
 .zlatarna .button[aria-busy=true] span { opacity: 0; }
