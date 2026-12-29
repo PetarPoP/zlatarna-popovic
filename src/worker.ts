@@ -52,7 +52,8 @@ export default class Site extends EmDashWorker {
   async fetch(request: Request) {
     const url = new URL(request.url);
     if (url.hostname !== 'localhost' && url.origin !== import.meta.env.SITE) {
-      return Response.redirect(import.meta.env.SITE + url.pathname + url.search, 301);
+      // The page cache doesn't tell the addresses apart: a kept redirect would send the main one to itself.
+      return new Response(null, { status: 301, headers: { Location: import.meta.env.SITE + url.pathname + url.search, 'Cache-Control': 'no-store' } });
     }
     return guardSetup(request, this.env.SETUP_KEY) ?? super.fetch(request);
   }
