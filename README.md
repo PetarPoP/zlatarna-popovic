@@ -3,7 +3,7 @@
 Stranica zlatarne: film od komada zlata do vera, isprobavanje gravure, sat, galerija i upit za termin.
 Astro, EmDash i React na Cloudflareu (Worker, D1, R2).
 
-Uživo: https://zlatarna-popovic.pop-sites.workers.dev
+Uživo: https://zlatarnapopovic.com (na nju vode i `www` i stara adresa `zlatarna-popovic.pop-sites.workers.dev`)
 
 ## Lokalno
 
@@ -36,7 +36,10 @@ Radno vrijeme se piše u punim satima, npr. `9-18`. Prazno polje znači zatvoren
 kalendar, i ponuđeni sati, i poruka „Salon je sada otvoren“.
 
 Termin je upit: stranica ne zna što je zauzeto, nego zlatarna potvrđuje telefonom.
-Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
+Svaki upit se sprema u **Termini** i šalje na `info@zlatarnapopovic.com`. Odgovor na taj mail ide kupcu.
+
+Poštu domene drži mailbox.org, zato za nju ne uključivati Cloudflare Email Routing: zamijenio bi MX zapise.
+Stranica šalje preko Cloudflare Email Sendinga, a `info@` mora biti potvrđena odredišna adresa na računu.
 
 ## U kodu
 
@@ -49,6 +52,7 @@ Obavijest o novom upitu se ne šalje, zato treba gledati **Termini**.
 | Izgled | `src/zlatarna/zlatarna.css` |
 | Čitanje iz CMS-a | `src/lib/content.ts` |
 | Provjera i spremanje termina | `src/lib/bookings.ts` |
+| Mail o novom upitu | `src/lib/booking-mail.ts` |
 
 - Koraka zlata mora biti pet, jer su vezani za film.
 - Gumb za WhatsApp piše na broj telefona iz **Kontakt i radno vrijeme**, pa taj broj mora imati WhatsApp.
@@ -68,4 +72,4 @@ Svaki push na `master` objavljuje Cloudflare Workers Builds:
 
 Prvi admin se otvara na `/_emdash/admin/setup?key=SETUP_KEY`. `SETUP_KEY` je tajna na Workeru, samo od slova
 i brojki. Bez nje je postavljanje zaključano. Ne brisati je ni poslije: štiti i zapis protiv spama u obrascu. Prijava (passkey) vrijedi samo za adresu na kojoj je napravljena:
-za novu domenu treba promijeniti `site` u `astro.config.mjs` i prijaviti se ponovno.
+za novu domenu treba promijeniti `site` u `astro.config.mjs` i `domains` u `cloudflare.config.ts`, pa se prijaviti ponovno.

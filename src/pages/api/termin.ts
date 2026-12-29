@@ -1,4 +1,6 @@
 import type { APIRoute } from 'astro';
+import { waitUntil } from 'cloudflare:workers';
+import { mailBooking } from '../../lib/booking-mail';
 import { findProblem, getDb, isTooMany, readBooking, saveBooking } from '../../lib/bookings';
 import { loadContent } from '../../lib/content';
 
@@ -21,6 +23,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const db = await getDb();
     if (await isTooMany(db, clientAddress)) return answer(429, 'Poslali ste više upita zaredom. Probajte ponovno za sat vremena.');
     await saveBooking(db, booking);
+    // The request is saved, so the visitor needn't wait for the mail or hear that it failed.
+    waitUntil(mailBooking(booking).catch((reason: unknown) => console.error('Booking mail not sent:', reason)));
     return answer(200);
   } catch (reason) {
     console.error('Booking not saved:', reason);

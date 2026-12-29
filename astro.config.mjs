@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config';
 import emdash from 'emdash/astro';
 
 /** The public address. Admin passkeys work only on this address, so a new domain means signing up again. */
-const site = 'https://zlatarna-popovic.pop-sites.workers.dev';
+const site = 'https://zlatarnapopovic.com';
 
 export default defineConfig({
   site,

@@ -50,6 +50,10 @@ export default class Site extends EmDashWorker {
   declare env: Env;
 
   async fetch(request: Request) {
+    const url = new URL(request.url);
+    if (url.hostname !== 'localhost' && url.origin !== import.meta.env.SITE) {
+      return Response.redirect(import.meta.env.SITE + url.pathname + url.search, 301);
+    }
     return guardSetup(request, this.env.SETUP_KEY) ?? super.fetch(request);
   }
 

@@ -10,6 +10,8 @@ export default defineConfig({
     compatibilityDate: '2026-02-24',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/worker.ts',
+    // src/worker.ts sends visitors of the www and workers.dev addresses to the first one.
+    domains: ['zlatarnapopovic.com', 'www.zlatarnapopovic.com'],
     workersDev: true,
     // Serves finished pages without running the Worker, which matters on the Free plan's CPU limit.
     cache: { enabled: true },
@@ -24,6 +26,8 @@ export default defineConfig({
       MEDIA:bindings.r2({ name: `${name}-media` }),
       // Tells src/worker.ts that a new version is live, so it can clear the page cache.
       CF_VERSION_METADATA: bindings.versionMetadata(),
+      // New booking requests. The destination has to be a verified address in Email Routing.
+      MAIL: bindings.sendEmail({ destinationAddress: 'info@zlatarnapopovic.com', allowedSenderAddresses: ['termini@zlatarnapopovic.com'] }),
       EMDASH_ROOMS: bindings.durableObject({ worker: name, exportName: 'EmDashRoom' }),
     },
     exports: {
