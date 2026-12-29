@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { loadContent } from '../../lib/content';
-import { NAME, menu } from '../../zlatarna/content.js';
+import { NAME, PRIVACY, SHOW_GALLERY, menu } from '../../zlatarna/content.js';
 import '../../zlatarna/zlatarna.css';
 
 const { content, tags, ready } = await loadContent();
@@ -11,7 +11,7 @@ const categories = [...new Set(content.pieces.map((piece) => piece.category))];
 const bookingLink = (name: string) => `/?komad=${encodeURIComponent(name)}#termin`;
 ---
 
-<Base title={`Galerija nakita | ${NAME}, Livno`} description="Vere, prstenje i nakit iz Zlatarne Popović u Livnu. Odaberite komad i rezervirajte termin da ga vidite uživo.">
+<Base title={`Galerija nakita | ${NAME}, Livno`} description="Vere, prstenje i nakit iz Zlatarne Popović u Livnu. Odaberite komad i rezervirajte termin da ga vidite uživo." noindex={!SHOW_GALLERY}>
   <div class="zlatarna">
     <header class="wide dark">
       <a class="name" href="/">{NAME}</a>
@@ -54,7 +54,10 @@ const bookingLink = (name: string) => `/?komad=${encodeURIComponent(name)}#termi
     <footer class="wide dark">
       <a class="name" href="/">{NAME}</a>
       <p>© {new Date().getFullYear()} {NAME}, Livno</p>
-      <nav aria-label="Podnožje">{menu.map((item) => <a href={`/${item.href}`}>{item.label}</a>)}</nav>
+      <nav aria-label="Podnožje">
+        {menu.map((item) => <a href={`/${item.href}`}>{item.label}</a>)}
+        <a href={PRIVACY.href}>{PRIVACY.label}</a>
+      </nav>
     </footer>
   </div>
 </Base>

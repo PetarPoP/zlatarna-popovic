@@ -10,6 +10,8 @@ export const menu = [
   { label: 'Satovi', href: '#satovi' },
 ];
 
+export const PRIVACY = { label: 'Privatnost', href: '/privatnost' };
+
 export const services = {
   rings: 'Vere i zaručničko prstenje',
   engraving: 'Graviranje teksta ili slike',
@@ -47,9 +49,9 @@ export const NAME = 'Zlatarna Popović';
 
 export const defaults = {
   shop: {
-    address: 'Kneza Mutimira 27, Livno',
+    address: 'Kneza Mutimira 27, 80101 Livno',
     phone: '+387 63 330 632',
-    email: '',
+    email: 'info@zlatarnapopovic.com',
   },
 
   // By weekday, 0 is Sunday. null = closed.

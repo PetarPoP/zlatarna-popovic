@@ -4,7 +4,7 @@ import Booking from './Booking.jsx';
 import OpenNow from './OpenNow.jsx';
 import PhotoEngraving from './PhotoEngraving.jsx';
 import TextEngraving from './TextEngraving.jsx';
-import { NAME, SHOW_GALLERY, menu, services } from './content.js';
+import { NAME, PRIVACY, SHOW_GALLERY, menu, services } from './content.js';
 import { ContentContext, useContent } from './content-context.js';
 import { mountScene } from './scene.js';
 import './zlatarna.css';
@@ -131,7 +131,7 @@ export default function Zlatarna({ content }) {
         <footer className="wide dark">
           <a className="name" href="#pocetak">{NAME}</a>
           <p>© {new Date().getFullYear()} {NAME}, Livno</p>
-          <nav aria-label="Podnožje"><Menu /></nav>
+          <nav aria-label="Podnožje"><Menu /><a href={PRIVACY.href}>{PRIVACY.label}</a></nav>
         </footer>
       </div>
     </ContentContext>

@@ -1,0 +1,66 @@
+---
+// Says what the code does: src/lib/bookings.ts, src/lib/booking-mail.ts and src/plugins/termini.ts. Change it together with them.
+import Base from '../layouts/Base.astro';
+import { loadContent } from '../lib/content';
+import { NAME, PRIVACY, menu } from '../zlatarna/content.js';
+import '../zlatarna/zlatarna.css';
+
+const { content, tags, ready } = await loadContent();
+if (ready) Astro.cache.set({ maxAge: 600, swr: 86400, tags });
+
+const { address, phone, email } = content.shop;
+---
+
+<Base title={`Privatnost | ${NAME}, Livno`} description="Koje podatke Zlatarna Popović prima kad pošaljete upit za termin, zašto ih treba, tko ih vidi i kako možete tražiti da ih obrišemo.">
+  <div class="zlatarna">
+    <header class="wide dark">
+      <a class="name" href="/">{NAME}</a>
+      <nav aria-label="Glavna">
+        {menu.map((item) => <a href={`/${item.href}`}>{item.label}</a>)}
+        <a class="button" href="/#termin">Rezerviraj termin</a>
+      </nav>
+    </header>
+    <main>
+      <div class="gallery-head wide dark">
+        <h1 class="display title">Privatnost</h1>
+        <p class="body">Od vas tražimo samo ono što nam treba da dogovorimo termin. Podatke ne prodajemo i ne koristimo za reklame.</p>
+      </div>
+      <div class="plain wide">
+        <h2>Tko čuva vaše podatke</h2>
+        <p>
+          {NAME}, {address}. Za sve o svojim podacima nazovite <a href={`tel:${phone.replaceAll(' ', '')}`}>{phone}</a>{email && <>, pišite na <a href={`mailto:${email}`}>{email}</a></>} ili dođite u salon.
+        </p>
+
+        <h2>Što nam šaljete</h2>
+        <p>Kad pošaljete upit za termin, spremamo ime, broj telefona, e-mail adresu, razlog dolaska, željeni dan i sat te napomenu. Ako ste na stranici odabrali gravuru, u napomeni je i njezin tekst.</p>
+        <p>Ti nam podaci trebaju da vam se javimo, potvrdimo termin i pripremimo se za vaš dolazak. Bez njih termin ne možemo dogovoriti preko stranice, ali nas uvijek možete nazvati.</p>
+
+        <h2>Tko ih vidi</h2>
+        <p>Upite čita samo zlatarna. Stranica i baza s upitima rade na poslužiteljima tvrtke Cloudflare, koja ih za nas održava, pa podaci mogu biti spremljeni i izvan Bosne i Hercegovine. Cloudflare pritom obrađuje i tehničke podatke o posjetu, na primjer IP adresu.</p>
+        <p>Upit nam stiže i e-mailom. Našu poštu čuva mailbox.org u Njemačkoj, a kratku obavijest s vašim imenom i željenim terminom dobivamo i preko Telegrama.</p>
+        <p>Da nas netko ne bi zatrpao lažnim upitima, brojimo upite s iste IP adrese. Samu adresu pritom ne spremamo, nego samo šifrirani zapis iz kojeg je ne možemo pročitati.</p>
+
+        <h2>Koliko ih čuvamo</h2>
+        <p>Dok ne obavimo ono zbog čega ste se javili. Nakon toga upit brišemo, a na vaš zahtjev i prije.</p>
+
+        <h2>Kolačići i WhatsApp</h2>
+        <p>Stranica ne koristi kolačiće za praćenje, reklame ni statistiku posjeta.</p>
+        <p>Gumb za WhatsApp otvara razgovor u toj aplikaciji. Za poruke koje ondje pošaljete vrijede i pravila WhatsAppa.</p>
+
+        <h2>Vaša prava</h2>
+        <p>Možete tražiti da vam kažemo koje vaše podatke imamo, da ih ispravimo ili obrišemo, da ograničimo njihovu obradu ili vam ih damo u obliku koji možete ponijeti. Možete se i usprotiviti obradi. Dovoljno je da nam se javite.</p>
+        <p>Ako mislite da s vašim podacima ne postupamo kako treba, možete podnijeti prigovor Agenciji za zaštitu ličnih podataka u Bosni i Hercegovini.</p>
+
+        <p class="soft">Zadnja promjena: 29. 12. 2026.</p>
+      </div>
+    </main>
+    <footer class="wide dark">
+      <a class="name" href="/">{NAME}</a>
+      <p>© {new Date().getFullYear()} {NAME}, Livno</p>
+      <nav aria-label="Podnožje">
+        {menu.map((item) => <a href={`/${item.href}`}>{item.label}</a>)}
+        <a href={PRIVACY.href} aria-current="page">{PRIVACY.label}</a>
+      </nav>
+    </footer>
+  </div>
+</Base>

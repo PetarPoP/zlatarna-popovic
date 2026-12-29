@@ -13,7 +13,8 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, noindex } = Astro.props;
-const address = new URL(Astro.url.pathname, Astro.site).href;
+// "/gallery/" and "/gallery" are one page
+const address = new URL(Astro.url.pathname.replace(/(?<=.)\/+$/, ''), Astro.site).href;
 const image = new URL('/og.jpg', Astro.site).href;
 ---
 
@@ -35,8 +36,12 @@ const image = new URL('/og.jpg', Astro.site).href;
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`Dvije zlatne vere i natpis: ${NAME}. Vere, graviranje i satovi, Livno.`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={forum} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={hanken} as="font" type="font/woff2" crossorigin />
     <slot name="head" />

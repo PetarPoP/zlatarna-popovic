@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AnimatedText from './AnimatedText.jsx';
-import { WHATSAPP_START, isEmail, otherService, services } from './content.js';
+import { PRIVACY, WHATSAPP_START, isEmail, otherService, services } from './content.js';
 import { useContent } from './content-context.js';
 import { hoursText, timesOn } from './hours.js';
 import { sendBooking } from './send-booking.js';
@@ -235,7 +235,7 @@ function BookingForm({ request, onDone }) {
       <div className="send">
         <div>
           <p aria-live="polite">{summary || 'Odaberite uslugu, dan i sat.'}</p>
-          <p className="soft small">Sva polja su obavezna. Podatke koristimo samo za dogovor termina.</p>
+          <p className="soft small">Sva polja su obavezna. Podatke koristimo samo za dogovor termina. <a href={PRIVACY.href} target="_blank">{PRIVACY.label}</a></p>
         </div>
         <button className="button green" type="submit" aria-disabled={sending} aria-busy={sending}><span>Pošalji upit</span></button>
       </div>
