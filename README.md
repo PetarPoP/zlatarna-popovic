@@ -32,8 +32,8 @@ Promjena se vidi na stranici tek nakon **Publish changes**.
 Slika komada: kvadratna, prozirna pozadina, oko 1000 × 1000 px, `webp` ili `png`. Dok komad nema svoju
 sliku, vrijedi ona iz dizajna. Na naslovnicu ide najviše deset komada.
 
-Radno vrijeme se piše u punim satima, npr. `9-18`. Prazno polje znači zatvoreno. Iz njega se slažu i
-kalendar, i ponuđeni sati, i poruka „Salon je sada otvoren“.
+Radno vrijeme se piše kao `8:30-15`. Prazno polje znači zatvoreno. Iz njega se slažu i kalendar, i
+ponuđeni sati (svaki sat od otvaranja, zadnji barem sat prije kraja), i poruka „Salon je sada otvoren“.
 
 Termin je upit: stranica ne zna što je zauzeto, nego zlatarna potvrđuje telefonom.
 Svaki upit se sprema u **Termini** i šalje na `info@zlatarnapopovic.com`. Odgovor na taj mail ide kupcu.

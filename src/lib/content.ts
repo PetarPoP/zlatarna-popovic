@@ -29,9 +29,11 @@ const inOrder = (rows: Row[]) => [...rows].sort((a, b) => place(a.data) - place(
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
-/** "9-18" as [9, 18]. An empty field means closed. */
+/** "8:30-15" as [8.5, 15]. An empty field means closed. */
 function toHours(v: unknown): Hours[number] {
-  const [open, close] = (/^(\d{1,2})\s*[-–]\s*(\d{1,2})$/.exec(text(v)) ?? []).slice(1).map(Number);
+  const [, from, fromMinutes = 0, to, toMinutes = 0] = /^(\d{1,2})(?::([0-5]\d))?\s*[-–]\s*(\d{1,2})(?::([0-5]\d))?$/.exec(text(v)) ?? [];
+  const open = Number(from) + Number(fromMinutes) / 60;
+  const close = Number(to) + Number(toMinutes) / 60;
   return open < close && close <= 24 ? [open, close] : null;
 }
 

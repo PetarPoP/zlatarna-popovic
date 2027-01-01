@@ -49,13 +49,13 @@ export const NAME = 'Zlatarna Popović';
 
 export const defaults = {
   shop: {
-    address: 'Kneza Mutimira 27, 80101 Livno',
+    address: 'Vlade Marjanovića 1, 80101 Livno',
     phone: '+387 63 330 632',
     email: 'info@zlatarnapopovic.com',
   },
 
-  // By weekday, 0 is Sunday. null = closed.
-  hours: [null, [9, 18], [9, 18], [9, 18], [9, 18], [9, 18], [9, 14]],
+  // By weekday, 0 is Sunday. 8.5 is 8:30, null = closed.
+  hours: [null, [8.5, 15], [8.5, 15], [8.5, 15], [8.5, 15], [8.5, 15], [8.5, 13]],
 
   // Five steps, tied to the animation.
   story: [

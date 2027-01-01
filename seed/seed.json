@@ -163,58 +163,58 @@
         },
         {
           "slug": "mon",
-          "label": "Ponedjeljak (npr. 9-18, prazno = zatvoreno)",
+          "label": "Ponedjeljak (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         },
         {
           "slug": "tue",
-          "label": "Utorak (npr. 9-18, prazno = zatvoreno)",
+          "label": "Utorak (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         },
         {
           "slug": "wed",
-          "label": "Srijeda (npr. 9-18, prazno = zatvoreno)",
+          "label": "Srijeda (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         },
         {
           "slug": "thu",
-          "label": "Četvrtak (npr. 9-18, prazno = zatvoreno)",
+          "label": "Četvrtak (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         },
         {
           "slug": "fri",
-          "label": "Petak (npr. 9-18, prazno = zatvoreno)",
+          "label": "Petak (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         },
         {
           "slug": "sat",
-          "label": "Subota (npr. 9-18, prazno = zatvoreno)",
+          "label": "Subota (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         },
         {
           "slug": "sun",
-          "label": "Nedjelja (npr. 9-18, prazno = zatvoreno)",
+          "label": "Nedjelja (npr. 8:30-15, prazno = zatvoreno)",
           "type": "string",
           "validation": {
-            "pattern": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}$"
+            "pattern": "^\\d{1,2}(:[0-5]\\d)?\\s*[-–]\\s*\\d{1,2}(:[0-5]\\d)?$"
           }
         }
       ]
@@ -466,15 +466,15 @@
         "status": "published",
         "data": {
           "title": "Kontakt i radno vrijeme",
-          "address": "Kneza Mutimira 27, 80101 Livno",
+          "address": "Vlade Marjanovića 1, 80101 Livno",
           "phone": "+387 63 330 632",
           "email": "info@zlatarnapopovic.com",
-          "mon": "9-18",
-          "tue": "9-18",
-          "wed": "9-18",
-          "thu": "9-18",
-          "fri": "9-18",
-          "sat": "9-14"
+          "mon": "8:30-15",
+          "tue": "8:30-15",
+          "wed": "8:30-15",
+          "thu": "8:30-15",
+          "fri": "8:30-15",
+          "sat": "8:30-13"
         }
       }
     ],
